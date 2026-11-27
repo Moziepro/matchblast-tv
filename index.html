@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07101f">
+<title>MATCHBLAST TV — Feel Every Match</title>
+<style>
+:root{--bg:#07101f;--panel:#101c31;--panel2:#15243d;--blue:#087bff;--red:#f32635;--gold:#ffc928;--text:#f4f7ff;--muted:#a8b5ca}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:4;background:#07101feF;border-bottom:1px solid #24344c;backdrop-filter:blur(12px)}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:12px}
+.brand{font-weight:950;letter-spacing:-1px;font-size:22px}.brand span{color:var(--gold)}.brand b{background:var(--red);padding:2px 7px;border-radius:6px;margin-left:3px}
+nav{display:flex;gap:7px;overflow:auto}nav button,.pill{border:0;border-radius:999px;padding:10px 14px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.active,nav button:hover{background:var(--panel2);color:#fff}.live{color:white;background:var(--red);font-weight:900;border-radius:6px;padding:4px 8px}
+.hero{padding:32px 0 22px;background:radial-gradient(ellipse at 80% 10%,#0a4a8d 0,transparent 45%),linear-gradient(130deg,#07101f,#0b1c36)}
+.hero h1{font-size:clamp(30px,6vw,58px);line-height:1.04;margin:14px 0 8px;font-weight:950;letter-spacing:-1.5px}.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:var(--muted);margin:0 0 20px}.search{width:100%;max-width:460px;border:1px solid #31445f;background:#0c1729;color:white;padding:13px 15px;border-radius:12px}
+.section{padding:22px 0}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.sectionhead h2{margin:0;font-size:21px}.tag{font-size:12px;color:var(--gold);font-weight:900;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid #24344c;border-radius:15px;padding:15px;min-width:0}
+.match{display:flex;align-items:center;justify-content:space-between;gap:8px}.team{display:flex;align-items:center;gap:8px;font-weight:800}.crest{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:18px}
+.score{text-align:center;font-size:20px;font-weight:950}.small{font-size:12px;color:var(--muted)}.matchmeta{display:flex;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:12px}
+.player{background:#000;aspect-ratio:16/9;border-radius:14px;display:grid;place-items:center;text-align:center;padding:20px;border:1px solid #27374f}.player button{background:var(--red);border:0;border-radius:999px;color:white;padding:13px 18px;font-weight:900}.player .note{color:#9ba8bb;font-size:13px;max-width:460px}
+.fixture{display:flex;justify-content:space-between;gap:10px;align-items:center}.fixture .time{color:var(--gold);font-weight:900;min-width:60px}
+footer{border-top:1px solid #22334a;color:var(--muted);padding:25px 0;margin-top:20px;font-size:13px}
+.page{display:none}.page.show{display:block}
+@media(max-width:650px){.nav{align-items:flex-start;flex-direction:column;padding:12px 0}.nav nav{width:100%}.hero{padding-top:24px}.grid{grid-template-columns:1fr}.sectionhead h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="brand">MATCH<span>BLAST</span><b>TV ▶</b></div>
+<nav aria-label="Main navigation">
+<button class="active" data-page="home">Home</button><button data-page="live">Live</button><button data-page="scores">Scores</button><button data-page="fixtures">Fixtures</button><button data-page="highlights">Highlights</button>
+</nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="tag">⚡ FOOTBALL CENTRAL</div>
+<h1>FEEL <em>EVERY</em><br>MATCH.</h1>
+<p>Live action. Scores. Fixtures. Highlights. All in one place.</p>
+<input class="search" id="search" placeholder="Search teams or competitions…" aria-label="Search matches">
+</section>
+<section id="home" class="page show">
+<section class="section">
+<div class="sectionhead"><h2><span class="live">● LIVE</span> Matches</h2><span class="small">Demo cards — connect live data to activate</span></div>
+<div class="grid" id="livecards">
+<div class="card matchcard"><div class="small">Premier League · Demo</div><div class="match"><div class="team"><div class="crest">🔴</div>Arsenal</div><div class="score">0 — 0</div><div class="team">Chelsea<div class="crest">🔵</div></div></div><div class="matchmeta"><span>LIVE · 24'</span><span class="live">WATCH</span></div></div>
+<div class="card matchcard"><div class="small">Champions League · Demo</div><div class="match"><div class="team"><div class="crest">⚪</div>Real Madrid</div><div class="score">1 — 0</div><div class="team">Bayern<div class="crest">🔴</div></div></div><div class="matchmeta"><span>LIVE · 52'</span><span class="live">WATCH</span></div></div>
+<div class="card matchcard"><div class="small">CAF · Demo</div><div class="match"><div class="team"><div class="crest">🟡</div>Uganda</div><div class="score">0 — 0</div><div class="team">Kenya<div class="crest">🟢</div></div></div><div class="matchmeta"><span>LIVE · 10'</span><span class="live">WATCH</span></div></div>
+</div>
+</section>
+<section class="section"><div class="sectionhead"><h2>Featured Stream</h2><span class="tag">MATCHBLAST PLAYER</span></div>
+<div class="player"><div><div style="font-size:42px">⚽</div><h3>Match player</h3><p class="note">Authorized live streams will appear here. This starter page does not include broadcast streams.</p><button onclick="alert('Player will be connected to an authorized stream in the next setup step.')">▶ WATCH LIVE</button></div></div></section>
+<section class="section"><div class="sectionhead"><h2>Upcoming Fixtures</h2><span class="small">Local time: East Africa Time (EAT)</span></div>
+<div class="grid"><div class="card fixture"><span class="time">18:00</span><span>Man City vs Liverpool</span><span class="small">Premier League</span></div><div class="card fixture"><span class="time">20:00</span><span>Barcelona vs Atletico</span><span class="small">La Liga</span></div><div class="card fixture"><span class="time">22:00</span><span>PSG vs Marseille</span><span class="small">Ligue 1</span></div></div></section>
+</section>
+<section id="live" class="page section"><div class="sectionhead"><h2>Live Football</h2><span class="tag">LIVE CENTER</span></div><p class="small">Live match data and authorized streams will be connected here.</p><div class="grid" id="livecopy"></div></section>
+<section id="scores" class="page section"><div class="sectionhead"><h2>Scores</h2></div><p>Live scores, halftime scores, full-time results and match stats will be powered by a football data provider.</p></section>
+<section id="fixtures" class="page section"><div class="sectionhead"><h2>Fixtures</h2></div><p>Choose a date or competition to view upcoming games. Times will be shown in East Africa Time (UTC+3).</p></section>
+<section id="highlights" class="page section"><div class="sectionhead"><h2>Highlights</h2></div><p>Official highlights and videos from authorized sources will be listed here.</p></section>
+</main>
+<footer><div class="wrap"><b>MATCHBLAST TV</b> · Feel Every Match.<br>Independent football platform. Broadcast content must be licensed or authorized.</div></footer>
+<script>
+const buttons=document.querySelectorAll('nav button'), pages=document.querySelectorAll('.page');
+buttons.forEach(btn=>btn.addEventListener('click',()=>{buttons.forEach(b=>b.classList.remove('active'));btn.classList.add('active');pages.forEach(p=>p.classList.toggle('show',p.id===btn.dataset.page));window.scrollTo({top:0,behavior:'smooth'});}));
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.matchcard').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')});
+</script>
+</body>
+</html>
