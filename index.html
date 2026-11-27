@@ -356,22 +356,7 @@ function renderStandingsTable() {
     </div>
   `;
 }
-
-  status.textContent=d.response[0].league.name+" · "+d.response[0].league.season;
-  area.innerHTML=`<div class="table-wrap"><table>
-  <thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead>
-  <tbody>${standingsData.map(t=>`<tr>
-  <td class="rank">${t.rank}</td>
-  <td><div class="club"><img src="${esc(t.team.logo)}" onerror="this.style.display='none'">${esc(t.team.name)}</div></td>
-  <td>${t.all.played}</td><td>${t.all.win}</td><td>${t.all.draw}</td><td>${t.all.lose}</td>
-  <td>${t.all.goals.for}</td><td>${t.all.goals.against}</td><td>${t.goalsDiff}</td><td class="points">${t.points}</td>
-  </tr>`).join("")}</tbody></table></div>`;
- }catch(e){
-  status.textContent="Unable to load standings";
-  area.innerHTML='<div class="empty">'+esc(e.message)+'</div>';
- }
 }
-
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
