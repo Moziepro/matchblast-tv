@@ -11,7 +11,7 @@ export async function onRequest(context) {
 
   const url = new URL(context.request.url);
   const league = url.searchParams.get("league");
-  const season = url.searchParams.get("season") || "2026";
+  const season = url.searchParams.get("season") || "2022";
 
   if (!league) {
     return Response.json(
@@ -20,6 +20,27 @@ export async function onRequest(context) {
     );
   }
 
+  // Cache each league and season separately
+  const cacheKey = new Request(
+    `${url.origin}/api/standings?league=${league}&season=${season}`
+  );
+
+  const cache = caches.default;
+
+  // Reuse previously saved standings
+  const cached = await cache.match(cacheKey);
+
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    headers.set("X-Matchblast-Cache", "HIT");
+
+    return new Response(cached.body, {
+      status: cached.status,
+      headers
+    });
+  }
+
+  // Request fresh data only if not cached
   const apiUrl = new URL(
     "https://v3.football.api-sports.io/standings"
   );
@@ -30,18 +51,27 @@ export async function onRequest(context) {
   const response = await fetch(apiUrl.toString(), {
     headers: {
       "x-apisports-key": key
-    },
-    cf: {
-      cacheTtl: 3600,
-      cacheEverything: true
     }
   });
 
   const data = await response.json();
 
-  return Response.json(data, {
+  // Do not cache API errors or rate limits
+  if (!response.ok || (data.errors && Object.keys(data.errors).length)) {
+    return Response.json(data, {
+      status: response.status || 429
+    });
+  }
+
+  const result = Response.json(data, {
     headers: {
-      "Cache-Control": "public, max-age=3600"
+      "Cache-Control": "public, max-age=3600",
+      "X-Matchblast-Cache": "MISS"
     }
   });
+
+  // Save successful results for one hour
+  await cache.put(cacheKey, result.clone());
+
+  return result;
 }
