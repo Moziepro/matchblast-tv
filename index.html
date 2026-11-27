@@ -3,29 +3,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d19">
 <title>MATCHBLAST TV | Feel Every Match</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d19;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
 header{background:#101a2b;border-bottom:1px solid #23334d;padding:16px}
 .wrap{max-width:1100px;margin:auto}
-.brand{font-size:26px;font-weight:900;letter-spacing:-1px}
+.brand{font-size:26px;font-weight:900}
 .brand span{color:#31a9ff}
 .tag{color:#9cabc2;font-size:12px;margin-top:4px}
-nav{display:flex;gap:10px;overflow:auto;margin-top:18px}
-nav button,.btn{border:0;background:#1a2940;color:white;padding:11px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:8px;overflow:auto;margin-top:17px}
+nav button,.btn{border:0;background:#1a2940;color:white;padding:11px 15px;border-radius:9px;font-weight:bold;cursor:pointer;white-space:nowrap}
 nav button.active{background:#168cff}
 main{max-width:1100px;margin:auto;padding:18px}
-.hero{padding:25px 20px;border-radius:16px;background:linear-gradient(130deg,#112648,#101727 70%,#351a2a);margin-bottom:18px}
-.hero h1{font-size:30px;margin:0 0 8px}
+.hero{padding:24px;border-radius:16px;background:linear-gradient(130deg,#112648,#101727,#351a2a);margin-bottom:18px}
+.hero h1{font-size:27px;margin:0 0 8px}
 .hero p{color:#b6c6db;margin:0}
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 input,select{background:#121e30;color:#fff;border:1px solid #2a3d59;border-radius:9px;padding:12px;font-size:15px}
 input[type=date]{flex:1;min-width:150px}
-#search{flex:2;min-width:160px}
-#refresh{background:#168cff}
+#search{flex:2;min-width:150px}
+.btn{background:#168cff}
 .status{font-size:12px;color:#aabbd0;margin:10px 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px}
 .card{background:#111b2c;border:1px solid #24344b;border-radius:13px;padding:15px}
@@ -39,8 +39,18 @@ input[type=date]{flex:1;min-width:150px}
 .badge.live{background:#d62442;color:#fff}
 .badge.finished{background:#25394c;color:#b7c7d8}
 .empty{background:#111b2c;border-radius:12px;padding:25px;text-align:center;color:#b8c6d8}
+.panel{display:none}
+.panel.active{display:block}
+.table-wrap{overflow-x:auto;background:#111b2c;border:1px solid #24344b;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{padding:12px 9px;text-align:center;border-bottom:1px solid #24344b;font-size:13px}
+th{color:#9fb5d1;background:#17253a;font-size:11px}
+td:nth-child(2),th:nth-child(2){text-align:left}
+.rank{font-weight:bold;color:#69b9ff}
+.club{display:flex;align-items:center;gap:8px;text-align:left}
+.club img{width:24px;height:24px;object-fit:contain}
+.points{font-weight:900;color:#fff}
 footer{text-align:center;padding:25px;color:#71849f;font-size:12px}
-a{color:#69b9ff}
 </style>
 </head>
 <body>
@@ -49,163 +59,197 @@ a{color:#69b9ff}
 <div class="brand">MATCH<span>BLAST</span> TV ⚽</div>
 <div class="tag">FEEL EVERY MATCH.</div>
 <nav>
-<button class="active" onclick="showMatches(this)">Fixtures & Scores</button>
-<button onclick="showLive(this)">Live Matches</button>
+<button class="active" onclick="switchTab('fixtures',this)">Fixtures & Scores</button>
+<button onclick="switchTab('standings',this)">🏆 Standings</button>
+<button onclick="switchTab('live',this)">🔴 Live Matches</button>
 </nav>
 </div>
 </header>
 
 <main>
 <section class="hero">
-<h1>Football. Live. Everywhere.</h1>
-<p>Fixtures, live scores and football results from around the world.</p>
+<h1 id="heroTitle">Football. Live. Everywhere.</h1>
+<p id="heroText">Fixtures, live scores and football results from around the world.</p>
 </section>
 
+<section class="panel active" id="fixtures">
 <div class="controls">
 <input type="date" id="date">
-<input id="search" placeholder="Search team or league..." oninput="render()">
-<button class="btn" id="refresh" onclick="loadMatches()">↻ Refresh</button>
+<input id="search" placeholder="Search team or league..." oninput="renderMatches()">
+<button class="btn" onclick="loadMatches()">↻ Refresh</button>
 </div>
-
-<div class="status" id="status">Connecting to football data...</div>
+<div class="status" id="matchStatus">Loading fixtures...</div>
 <div class="grid" id="matches"></div>
+</section>
+
+<section class="panel" id="standings">
+<div class="controls">
+<select id="leagueSelect" onchange="loadStandings()">
+<option value="39">🇬🇧 Premier League</option>
+<option value="140">🇪🇸 La Liga</option>
+<option value="135">🇮🇹 Serie A</option>
+<option value="78">🇩🇪 Bundesliga</option>
+<option value="61">🇫🇷 Ligue 1</option>
+<option value="2">🏆 UEFA Champions League</option>
+<option value="88">🇳🇱 Eredivisie</option>
+<option value="94">🇵🇹 Primeira Liga</option>
+<option value="179">🇺🇬 Uganda Premier League</option>
+</select>
+<select id="season" onchange="loadStandings()">
+<option value="2026">2026 Season</option>
+<option value="2025">2025 Season</option>
+<option value="2024">2024 Season</option>
+</select>
+<button class="btn" onclick="loadStandings()">↻ Refresh</button>
+</div>
+<div class="status" id="standingsStatus">Select a league to view standings.</div>
+<div id="tableArea"></div>
+</section>
+
+<section class="panel" id="live">
+<div class="status" id="liveStatus">Live match centre</div>
+<div class="grid" id="liveMatches"></div>
+</section>
 </main>
 
 <footer>
-MATCHBLAST TV · FEEL EVERY MATCH · Football scores powered by API-Football
+MATCHBLAST TV · FEEL EVERY MATCH · Football data powered by API-Football
 </footer>
 
 <script>
 let fixtures=[];
-let liveOnly=false;
+let standingsData=[];
+let activeTab="fixtures";
 
 function kampalaDate(){
-  const parts=new Intl.DateTimeFormat("en-CA",{
-    timeZone:"Africa/Kampala",
-    year:"numeric",month:"2-digit",day:"2-digit"
-  }).format(new Date());
-  return parts;
+ return new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Africa/Kampala",
+  year:"numeric",month:"2-digit",day:"2-digit"
+ }).format(new Date());
 }
 
 document.getElementById("date").value=kampalaDate();
 document.getElementById("date").addEventListener("change",loadMatches);
 
-function showMatches(button){
-  liveOnly=false;
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  render();
-}
+function switchTab(tab,button){
+ activeTab=tab;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById(tab).classList.add("active");
 
-function showLive(button){
-  liveOnly=true;
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  render();
+ if(tab==="standings" && !standingsData.length)loadStandings();
+ if(tab==="live")renderLive();
+
+ const titles={
+  fixtures:["Football. Live. Everywhere.","Fixtures, live scores and football results."],
+  standings:["League standings.","Track the race for the title."],
+  live:["Live Match Centre.","Follow the action as it happens."]
+ };
+ document.getElementById("heroTitle").textContent=titles[tab][0];
+ document.getElementById("heroText").textContent=titles[tab][1];
 }
 
 async function loadMatches(){
-  const date=document.getElementById("date").value;
-  const status=document.getElementById("status");
-  const box=document.getElementById("matches");
+ const date=document.getElementById("date").value;
+ document.getElementById("matchStatus").textContent="Loading fixtures...";
+ document.getElementById("matches").innerHTML='<div class="empty">Loading matches...</div>';
 
-  status.textContent="Loading fixtures...";
-  box.innerHTML='<div class="empty">Loading matches...</div>';
+ try{
+  const r=await fetch("/api/fixtures?date="+encodeURIComponent(date));
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"Request failed");
+  if(d.errors&&Object.keys(d.errors).length)throw new Error(JSON.stringify(d.errors));
+  fixtures=d.response||[];
+  document.getElementById("matchStatus").textContent="Showing "+fixtures.length+" matches · Kampala time (EAT)";
+  renderMatches();
+  renderLive();
+ }catch(e){
+  document.getElementById("matchStatus").textContent="Football data connection error";
+  document.getElementById("matches").innerHTML='<div class="empty">'+esc(e.message)+'</div>';
+ }
+}
 
-  try{
-    const response=await fetch("/api/fixtures?date="+encodeURIComponent(date));
-    const data=await response.json();
+function statusOf(f){return f.fixture.status.short}
+function isLive(f){return ["1H","2H","HT","ET","BT","P","LIVE"].includes(statusOf(f))}
+function isFinished(f){return ["FT","AET","PEN"].includes(statusOf(f))}
 
-    if(!response.ok){
-      throw new Error(data.error||"Unable to load football data");
-    }
+function renderMatches(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const list=fixtures.filter(f=>
+  f.teams.home.name.toLowerCase().includes(search)||
+  f.teams.away.name.toLowerCase().includes(search)||
+  f.league.name.toLowerCase().includes(search)
+ );
+ if(!list.length){
+  document.getElementById("matches").innerHTML='<div class="empty">No matches found.</div>';
+  return;
+ }
+ document.getElementById("matches").innerHTML=list.map(matchCard).join("");
+}
 
-    if(data.errors && Object.keys(data.errors).length){
-      throw new Error(JSON.stringify(data.errors));
-    }
+function matchCard(f){
+ const live=isLive(f),finished=isFinished(f);
+ const label=live?(statusOf(f)==="HT"?"HALF TIME":"LIVE · "+statusOf(f)):finished?"FULL TIME":statusOf(f);
+ const score=live||finished?(f.goals.home??0)+" - "+(f.goals.away??0):"VS";
+ const time=new Date(f.fixture.date).toLocaleTimeString("en-UG",{timeZone:"Africa/Kampala",hour:"2-digit",minute:"2-digit",hour12:false});
+ return `<div class="card">
+ <div class="league">${esc(f.league.name)} · ${esc(f.league.country)}</div>
+ <div class="teams">
+ <div class="team"><img src="${esc(f.teams.home.logo)}" onerror="this.style.display='none'">${esc(f.teams.home.name)}</div>
+ <div class="score">${score}</div>
+ <div class="team"><img src="${esc(f.teams.away.logo)}" onerror="this.style.display='none'">${esc(f.teams.away.name)}</div>
+ </div>
+ <div class="time"><span class="badge ${live?'live':finished?'finished':''}">${esc(label)}</span> &nbsp; ${time} EAT</div>
+ </div>`;
+}
 
-    fixtures=data.response||[];
-    status.textContent="Showing "+fixtures.length+" matches · Kampala time (EAT)";
+function renderLive(){
+ const list=fixtures.filter(isLive);
+ document.getElementById("liveStatus").textContent=list.length+" live matches";
+ document.getElementById("liveMatches").innerHTML=list.length?list.map(matchCard).join(""):'<div class="empty">No live matches right now.</div>';
+}
 
-    render();
-  }catch(error){
-    fixtures=[];
-    status.textContent="Football data connection error";
-    box.innerHTML='<div class="empty">Unable to load fixtures.<br><br>'+error.message+'<br><br>Check your API connection and try again.</div>';
+async function loadStandings(){
+ const league=document.getElementById("leagueSelect").value;
+ const season=document.getElementById("season").value;
+ const status=document.getElementById("standingsStatus");
+ const area=document.getElementById("tableArea");
+ status.textContent="Loading league standings...";
+ area.innerHTML='<div class="empty">Loading table...</div>';
+
+ try{
+  const r=await fetch(`/api/standings?league=${league}&season=${season}`);
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"Request failed");
+  if(d.errors&&Object.keys(d.errors).length)throw new Error(JSON.stringify(d.errors));
+
+  const groups=d.response?.[0]?.league?.standings||[];
+  standingsData=groups.flat();
+
+  if(!standingsData.length){
+   status.textContent="No standings available for this league and season yet.";
+   area.innerHTML='<div class="empty">No league table available.</div>';
+   return;
   }
+
+  status.textContent=d.response[0].league.name+" · "+d.response[0].league.season;
+  area.innerHTML=`<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>TEAM</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead>
+  <tbody>${standingsData.map(t=>`<tr>
+  <td class="rank">${t.rank}</td>
+  <td><div class="club"><img src="${esc(t.team.logo)}" onerror="this.style.display='none'">${esc(t.team.name)}</div></td>
+  <td>${t.all.played}</td><td>${t.all.win}</td><td>${t.all.draw}</td><td>${t.all.lose}</td>
+  <td>${t.all.goals.for}</td><td>${t.all.goals.against}</td><td>${t.goalsDiff}</td><td class="points">${t.points}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+ }catch(e){
+  status.textContent="Unable to load standings";
+  area.innerHTML='<div class="empty">'+esc(e.message)+'</div>';
+ }
 }
 
-function render(){
-  const box=document.getElementById("matches");
-  const search=document.getElementById("search").value.toLowerCase();
-
-  let list=fixtures.filter(f=>{
-    const home=f.teams.home.name.toLowerCase();
-    const away=f.teams.away.name.toLowerCase();
-    const league=f.league.name.toLowerCase();
-    const live=["1H","2H","HT","ET","BT","P","LIVE"].includes(fixtureStatus(f));
-
-    return (!liveOnly||live) &&
-      (home.includes(search)||away.includes(search)||league.includes(search));
-  });
-
-  if(!list.length){
-    box.innerHTML='<div class="empty">No matches found for this selection.</div>';
-    return;
-  }
-
-  box.innerHTML=list.map(f=>{
-    const s=fixtureStatus(f);
-    const live=["1H","2H","HT","ET","BT","P","LIVE"].includes(s);
-    const finished=["FT","AET","PEN"].includes(s);
-
-    const badgeClass=live?"badge live":finished?"badge finished":"badge";
-    const label=live?(s==="HT"?"HALF TIME":"LIVE · "+s):finished?"FULL TIME":s;
-
-    const score=finished||live
-      ?(f.goals.home??0)+" - "+(f.goals.away??0)
-      :"VS";
-
-    const time=new Date(f.fixture.date).toLocaleTimeString("en-UG",{
-      timeZone:"Africa/Kampala",
-      hour:"2-digit",minute:"2-digit",hour12:false
-    });
-
-    return `
-      <div class="card">
-        <div class="league">${esc(f.league.name)} · ${esc(f.league.country)}</div>
-        <div class="teams">
-          <div class="team">
-            <img src="${esc(f.teams.home.logo)}" onerror="this.style.display='none'">
-            ${esc(f.teams.home.name)}
-          </div>
-          <div class="score">${score}</div>
-          <div class="team">
-            <img src="${esc(f.teams.away.logo)}" onerror="this.style.display='none'">
-            ${esc(f.teams.away.name)}
-          </div>
-        </div>
-        <div class="time">
-          <span class="${badgeClass}">${esc(label)}</span>
-          &nbsp; ${time} EAT
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function fixtureStatus(f){
-  return f.fixture.status.short;
-}
-
-function esc(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 loadMatches();
