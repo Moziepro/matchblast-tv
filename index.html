@@ -117,110 +117,211 @@ MATCHBLAST TV · FEEL EVERY MATCH · Football data powered by API-Football
 </footer>
 
 <script>
-let fixtures=[];
-let standingsData=[];
-let activeTab="fixtures";
+let fixtures = [];
+let standingsData = [];
+let activeTab = "fixtures";
 
-function kampalaDate(){
- return new Intl.DateTimeFormat("en-CA",{
-  timeZone:"Africa/Kampala",
-  year:"numeric",month:"2-digit",day:"2-digit"
- }).format(new Date());
+function kampalaDate() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kampala",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
 }
 
-document.getElementById("date").value=kampalaDate();
- ‎// Restore the last selected league and season
-‎try {
-‎  const savedLeague = localStorage.getItem("mbtv_league");
-‎  const savedSeason = localStorage.getItem("mbtv_season");
-‎
-‎  if (savedLeague) {
-‎    document.getElementById("leagueSelect").value = savedLeague;
-‎  }
-‎
-‎  if (savedSeason) {
-‎    document.getElementById("season").value = savedSeason;
-‎  }
-‎} catch (e) {}
-document.getElementById("date").addEventListener("change",loadMatches);
+document.getElementById("date").value = kampalaDate();
 
-function switchTab(tab,button){
- activeTab=tab;
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
- document.getElementById(tab).classList.add("active");
+// Restore saved league and season
+try {
+  const savedLeague = localStorage.getItem("mbtv_league");
+  const savedSeason = localStorage.getItem("mbtv_season");
 
- if(tab==="standings" && !standingsData.length)loadStandings();
- if(tab==="live")renderLive();
+  if (savedLeague) {
+    document.getElementById("leagueSelect").value = savedLeague;
+  }
 
- const titles={
-  fixtures:["Football. Live. Everywhere.","Fixtures, live scores and football results."],
-  standings:["League standings.","Track the race for the title."],
-  live:["Live Match Centre.","Follow the action as it happens."]
- };
- document.getElementById("heroTitle").textContent=titles[tab][0];
- document.getElementById("heroText").textContent=titles[tab][1];
+  if (savedSeason) {
+    document.getElementById("season").value = savedSeason;
+  }
+} catch (e) {}
+
+document.getElementById("date").addEventListener("change", loadMatches);
+
+function switchTab(tab, button) {
+  activeTab = tab;
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  document.querySelectorAll(".panel").forEach(p => {
+    p.classList.remove("active");
+  });
+
+  document.getElementById(tab).classList.add("active");
+
+  if (tab === "standings") {
+    loadStandings();
+  }
+
+  if (tab === "live") {
+    renderLive();
+  }
+
+  const titles = {
+    fixtures: [
+      "Football. Live. Everywhere.",
+      "Fixtures, live scores and football results."
+    ],
+    standings: [
+      "League standings.",
+      "Track the race for the title."
+    ],
+    live: [
+      "Live Match Centre.",
+      "Follow the action as it happens."
+    ]
+  };
+
+  document.getElementById("heroTitle").textContent = titles[tab][0];
+  document.getElementById("heroText").textContent = titles[tab][1];
 }
 
-async function loadMatches(){
- const date=document.getElementById("date").value;
- document.getElementById("matchStatus").textContent="Loading fixtures...";
- document.getElementById("matches").innerHTML='<div class="empty">Loading matches...</div>';
+async function loadMatches() {
+  const date = document.getElementById("date").value;
 
- try{
-  const r=await fetch("/api/fixtures?date="+encodeURIComponent(date));
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"Request failed");
-  if(d.errors&&Object.keys(d.errors).length)throw new Error(JSON.stringify(d.errors));
-  fixtures=d.response||[];
-  document.getElementById("matchStatus").textContent="Showing "+fixtures.length+" matches · Kampala time (EAT)";
-  renderMatches();
-  renderLive();
- }catch(e){
-  document.getElementById("matchStatus").textContent="Football data connection error";
-  document.getElementById("matches").innerHTML='<div class="empty">'+esc(e.message)+'</div>';
- }
+  document.getElementById("matchStatus").textContent = "Loading fixtures...";
+  document.getElementById("matches").innerHTML =
+    '<div class="empty">Loading matches...</div>';
+
+  try {
+    const r = await fetch(
+      "/api/fixtures?date=" + encodeURIComponent(date)
+    );
+
+    const d = await r.json();
+
+    if (!r.ok) {
+      throw new Error(d.error || "Request failed");
+    }
+
+    if (d.errors && Object.keys(d.errors).length) {
+      throw new Error(JSON.stringify(d.errors));
+    }
+
+    fixtures = d.response || [];
+
+    document.getElementById("matchStatus").textContent =
+      "Showing " + fixtures.length + " matches · Kampala time (EAT)";
+
+    renderMatches();
+    renderLive();
+
+  } catch (e) {
+    document.getElementById("matchStatus").textContent =
+      "Football data connection error";
+
+    document.getElementById("matches").innerHTML =
+      '<div class="empty">' + esc(e.message) + '</div>';
+  }
 }
 
-function statusOf(f){return f.fixture.status.short}
-function isLive(f){return ["1H","2H","HT","ET","BT","P","LIVE"].includes(statusOf(f))}
-function isFinished(f){return ["FT","AET","PEN"].includes(statusOf(f))}
-
-function renderMatches(){
- const search=document.getElementById("search").value.toLowerCase();
- const list=fixtures.filter(f=>
-  f.teams.home.name.toLowerCase().includes(search)||
-  f.teams.away.name.toLowerCase().includes(search)||
-  f.league.name.toLowerCase().includes(search)
- );
- if(!list.length){
-  document.getElementById("matches").innerHTML='<div class="empty">No matches found.</div>';
-  return;
- }
- document.getElementById("matches").innerHTML=list.map(matchCard).join("");
+function statusOf(f) {
+  return f.fixture.status.short;
 }
 
-function matchCard(f){
- const live=isLive(f),finished=isFinished(f);
- const label=live?(statusOf(f)==="HT"?"HALF TIME":"LIVE · "+statusOf(f)):finished?"FULL TIME":statusOf(f);
- const score=live||finished?(f.goals.home??0)+" - "+(f.goals.away??0):"VS";
- const time=new Date(f.fixture.date).toLocaleTimeString("en-UG",{timeZone:"Africa/Kampala",hour:"2-digit",minute:"2-digit",hour12:false});
- return `<div class="card">
- <div class="league">${esc(f.league.name)} · ${esc(f.league.country)}</div>
- <div class="teams">
- <div class="team"><img src="${esc(f.teams.home.logo)}" onerror="this.style.display='none'">${esc(f.teams.home.name)}</div>
- <div class="score">${score}</div>
- <div class="team"><img src="${esc(f.teams.away.logo)}" onerror="this.style.display='none'">${esc(f.teams.away.name)}</div>
- </div>
- <div class="time"><span class="badge ${live?'live':finished?'finished':''}">${esc(label)}</span> &nbsp; ${time} EAT</div>
- </div>`;
+function isLive(f) {
+  return ["1H", "2H", "HT", "ET", "BT", "P", "LIVE"].includes(statusOf(f));
 }
 
-function renderLive(){
- const list=fixtures.filter(isLive);
- document.getElementById("liveStatus").textContent=list.length+" live matches";
- document.getElementById("liveMatches").innerHTML=list.length?list.map(matchCard).join(""):'<div class="empty">No live matches right now.</div>';
+function isFinished(f) {
+  return ["FT", "AET", "PEN"].includes(statusOf(f));
+}
+
+function renderMatches() {
+  const search = document.getElementById("search").value.toLowerCase();
+
+  const list = fixtures.filter(f =>
+    f.teams.home.name.toLowerCase().includes(search) ||
+    f.teams.away.name.toLowerCase().includes(search) ||
+    f.league.name.toLowerCase().includes(search)
+  );
+
+  if (!list.length) {
+    document.getElementById("matches").innerHTML =
+      '<div class="empty">No matches found.</div>';
+    return;
+  }
+
+  document.getElementById("matches").innerHTML =
+    list.map(matchCard).join("");
+}
+
+function matchCard(f) {
+  const live = isLive(f);
+  const finished = isFinished(f);
+
+  const label = live
+    ? (statusOf(f) === "HT" ? "HALF TIME" : "LIVE · " + statusOf(f))
+    : finished
+      ? "FULL TIME"
+      : statusOf(f);
+
+  const score = live || finished
+    ? (f.goals.home ?? 0) + " - " + (f.goals.away ?? 0)
+    : "VS";
+
+  const time = new Date(f.fixture.date).toLocaleTimeString("en-UG", {
+    timeZone: "Africa/Kampala",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+
+  return `
+    <div class="card">
+      <div class="league">
+        ${esc(f.league.name)} · ${esc(f.league.country)}
+      </div>
+
+      <div class="teams">
+        <div class="team">
+          <img src="${esc(f.teams.home.logo)}"
+               onerror="this.style.display='none'">
+          ${esc(f.teams.home.name)}
+        </div>
+
+        <div class="score">${score}</div>
+
+        <div class="team">
+          <img src="${esc(f.teams.away.logo)}"
+               onerror="this.style.display='none'">
+          ${esc(f.teams.away.name)}
+        </div>
+      </div>
+
+      <div class="time">
+        <span class="badge ${live ? "live" : finished ? "finished" : ""}">
+          ${esc(label)}
+        </span>
+        &nbsp; ${time} EAT
+      </div>
+    </div>
+  `;
+}
+
+function renderLive() {
+  const list = fixtures.filter(isLive);
+
+  document.getElementById("liveStatus").textContent =
+    list.length + " live matches";
+
+  document.getElementById("liveMatches").innerHTML = list.length
+    ? list.map(matchCard).join("")
+    : '<div class="empty">No live matches right now.</div>';
 }
 
 async function loadStandings(force = false) {
@@ -229,23 +330,26 @@ async function loadStandings(force = false) {
   const status = document.getElementById("standingsStatus");
   const area = document.getElementById("tableArea");
 
-  // Remember the viewer's selections
+  // Remember selections
   try {
     localStorage.setItem("mbtv_league", league);
     localStorage.setItem("mbtv_season", season);
   } catch (e) {}
 
-  const cacheKey = `mbtv_table_${league}_${season}`;
-  const cacheDuration = 60 * 60 * 1000; // 1 hour
+  const cacheKey = "mbtv_table_" + league + "_" + season;
+  const cacheDuration = 60 * 60 * 1000;
 
-  // Reuse saved data unless Refresh was pressed
+  // Use saved standings if available
   if (!force) {
     try {
       const saved = JSON.parse(localStorage.getItem(cacheKey) || "null");
 
       if (saved && Date.now() - saved.time < cacheDuration) {
         standingsData = saved.teams;
-        status.textContent = saved.name + " · " + saved.season + " · Cached";
+
+        status.textContent =
+          saved.name + " · " + saved.season + " · Cached";
+
         renderStandingsTable();
         return;
       }
@@ -257,7 +361,7 @@ async function loadStandings(force = false) {
 
   try {
     const r = await fetch(
-      `/api/standings?league=${league}&season=${season}`
+      "/api/standings?league=" + league + "&season=" + season
     );
 
     const d = await r.json();
@@ -279,15 +383,17 @@ async function loadStandings(force = false) {
 
     if (!standingsData.length) {
       status.textContent = "No standings available.";
+
       area.innerHTML =
         '<div class="empty">No league table available for this season.</div>';
+
       return;
     }
 
     const leagueName = d.response[0].league.name;
     const seasonName = d.response[0].league.season;
 
-    // Save successful data locally for one hour
+    // Save successful standings for one hour
     try {
       localStorage.setItem(
         cacheKey,
@@ -301,21 +407,78 @@ async function loadStandings(force = false) {
     } catch (e) {}
 
     status.textContent = leagueName + " · " + seasonName;
+
     renderStandingsTable();
 
   } catch (e) {
     status.textContent = "Unable to load standings";
+
     area.innerHTML =
       '<div class="empty">' + esc(e.message) + '</div>';
   }
 }
 
+function renderStandingsTable() {
+  const area = document.getElementById("tableArea");
 
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  area.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>TEAM</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${standingsData.map(t => `
+            <tr>
+              <td class="rank">${t.rank}</td>
+              <td>
+                <div class="club">
+                  <img src="${esc(t.team.logo)}"
+                       onerror="this.style.display='none'">
+                  ${esc(t.team.name)}
+                </div>
+              </td>
+              <td>${t.all.played}</td>
+              <td>${t.all.win}</td>
+              <td>${t.all.draw}</td>
+              <td>${t.all.lose}</td>
+              <td>${t.all.goals.for}</td>
+              <td>${t.all.goals.against}</td>
+              <td>${t.goalsDiff}</td>
+              <td class="points">${t.points}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
 loadMatches();
-setInterval(loadMatches,60000);
+setInterval(loadMatches, 60000);
 </script>
+
 </body>
 </html>
