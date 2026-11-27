@@ -100,7 +100,7 @@ footer{text-align:center;padding:25px;color:#71849f;font-size:12px}
 <option value="2023">2023 Season</option>
 <option value="2022">2022 Season</option>
 </select>
-<button class="btn" onclick="loadStandings()">↻ Refresh</button>
+<button class="btn" onclick="loadStandings(true)">↻ Refresh</button>
 </div>
 <div class="status" id="standingsStatus">Select a league to view standings.</div>
 <div id="tableArea"></div>
@@ -129,6 +129,19 @@ function kampalaDate(){
 }
 
 document.getElementById("date").value=kampalaDate();
+ ‎// Restore the last selected league and season
+‎try {
+‎  const savedLeague = localStorage.getItem("mbtv_league");
+‎  const savedSeason = localStorage.getItem("mbtv_season");
+‎
+‎  if (savedLeague) {
+‎    document.getElementById("leagueSelect").value = savedLeague;
+‎  }
+‎
+‎  if (savedSeason) {
+‎    document.getElementById("season").value = savedSeason;
+‎  }
+‎} catch (e) {}
 document.getElementById("date").addEventListener("change",loadMatches);
 
 function switchTab(tab,button){
@@ -210,28 +223,139 @@ function renderLive(){
  document.getElementById("liveMatches").innerHTML=list.length?list.map(matchCard).join(""):'<div class="empty">No live matches right now.</div>';
 }
 
-async function loadStandings(){
- const league=document.getElementById("leagueSelect").value;
- const season=document.getElementById("season").value;
- const status=document.getElementById("standingsStatus");
- const area=document.getElementById("tableArea");
- status.textContent="Loading league standings...";
- area.innerHTML='<div class="empty">Loading table...</div>';
+async function loadStandings(force = false) {
+  const league = document.getElementById("leagueSelect").value;
+  const season = document.getElementById("season").value;
+  const status = document.getElementById("standingsStatus");
+  const area = document.getElementById("tableArea");
 
- try{
-  const r=await fetch(`/api/standings?league=${league}&season=${season}`);
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"Request failed");
-  if(d.errors&&Object.keys(d.errors).length)throw new Error(JSON.stringify(d.errors));
+  // Remember the viewer's selections
+  try {
+    localStorage.setItem("mbtv_league", league);
+    localStorage.setItem("mbtv_season", season);
+  } catch (e) {}
 
-  const groups=d.response?.[0]?.league?.standings||[];
-  standingsData=groups.flat();
+  const cacheKey = `mbtv_table_${league}_${season}`;
+  const cacheDuration = 60 * 60 * 1000; // 1 hour
 
-  if(!standingsData.length){
-   status.textContent="No standings available for this league and season yet.";
-   area.innerHTML='<div class="empty">No league table available.</div>';
-   return;
+  // Reuse saved data unless Refresh was pressed
+  if (!force) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cacheKey) || "null");
+
+      if (saved && Date.now() - saved.time < cacheDuration) {
+        standingsData = saved.teams;
+        status.textContent = saved.name + " · " + saved.season + " · Cached";
+        renderStandingsTable();
+        return;
+      }
+    } catch (e) {}
   }
+
+  status.textContent = "Loading league standings...";
+  area.innerHTML = '<div class="empty">Loading table...</div>';
+
+  try {
+    const r = await fetch(
+      `/api/standings?league=${league}&season=${season}`
+    );
+
+    const d = await r.json();
+
+    if (!r.ok || (d.errors && Object.keys(d.errors).length)) {
+      const errorText = JSON.stringify(d.errors || d);
+
+      if (errorText.toLowerCase().includes("ratelimit")) {
+        throw new Error(
+          "API request limit reached. Please wait before trying again."
+        );
+      }
+
+      throw new Error(errorText);
+    }
+
+    const groups = d.response?.[0]?.league?.standings || [];
+    standingsData = groups.flat();
+
+    if (!standingsData.length) {
+      status.textContent = "No standings available.";
+      area.innerHTML =
+        '<div class="empty">No league table available for this season.</div>';
+      return;
+    }
+
+    const leagueName = d.response[0].league.name;
+    const seasonName = d.response[0].league.season;
+
+    // Save successful data locally for one hour
+    try {
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify({
+          time: Date.now(),
+          teams: standingsData,
+          name: leagueName,
+          season: seasonName
+        })
+      );
+    } catch (e) {}
+
+    status.textContent = leagueName + " · " + seasonName;
+    renderStandingsTable();
+
+  } catch (e) {
+    status.textContent = "Unable to load standings";
+    area.innerHTML =
+      '<div class="empty">' + esc(e.message) + '</div>';
+  }
+}
+
+function renderStandingsTable() {
+  const area = document.getElementById("tableArea");
+
+  area.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>TEAM</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${standingsData.map(t => `
+            <tr>
+              <td class="rank">${t.rank}</td>
+              <td>
+                <div class="club">
+                  <img src="${esc(t.team.logo)}"
+                       onerror="this.style.display='none'">
+                  ${esc(t.team.name)}
+                </div>
+              </td>
+              <td>${t.all.played}</td>
+              <td>${t.all.win}</td>
+              <td>${t.all.draw}</td>
+              <td>${t.all.lose}</td>
+              <td>${t.all.goals.for}</td>
+              <td>${t.all.goals.against}</td>
+              <td>${t.goalsDiff}</td>
+              <td class="points">${t.points}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
 
   status.textContent=d.response[0].league.name+" · "+d.response[0].league.season;
   area.innerHTML=`<div class="table-wrap"><table>
