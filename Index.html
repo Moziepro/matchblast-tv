@@ -282,6 +282,45 @@ function matchCard(f) {
   });
 
   return `
+    <div class="card match-card"
+         onclick="openMatchCentre(${f.fixture.id})"
+         style="cursor:pointer">
+
+      <div class="league">
+        ${esc(f.league.name)} · ${esc(f.league.country)}
+      </div>
+
+      <div class="teams">
+        <div class="team">
+          <img src="${esc(f.teams.home.logo)}"
+               onerror="this.style.display='none'">
+          ${esc(f.teams.home.name)}
+        </div>
+
+        <div class="score">${score}</div>
+
+        <div class="team">
+          <img src="${esc(f.teams.away.logo)}"
+               onerror="this.style.display='none'">
+          ${esc(f.teams.away.name)}
+        </div>
+      </div>
+
+      <div class="time">
+        <span class="badge ${live ? "live" : finished ? "finished" : ""}">
+          ${esc(label)}
+        </span>
+        &nbsp; ${time} EAT
+      </div>
+
+      <div style="text-align:center;font-size:12px;color:#d4af37;margin-top:10px">
+        TAP FOR MATCH CENTRE ↗
+      </div>
+    </div>
+  `;
+  }
+
+  return `
     <div class="card">
       <div class="league">
         ${esc(f.league.name)} · ${esc(f.league.country)}
