@@ -410,8 +410,6 @@ function escapeHTML(value){
     "'":"&#39;"
   }[char]));
 }
-
-async function loadChannels(){
 async function loadChannels(){
   channelsBox.innerHTML='<div class="loading">Loading MATCHBLAST TV...</div>';
   setStatus("Connecting to MATCHBLAST TV...");
