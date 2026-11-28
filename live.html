@@ -287,6 +287,80 @@ video{
   text-align:center;
   color:var(--muted);
 }
+  .scores-panel{
+  margin-top:20px;
+  padding:16px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+
+.scores-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+.scores-heading h2{
+  margin:0;
+  font-size:18px;
+}
+
+.scores-heading p{
+  color:var(--muted);
+  font-size:12px;
+  margin:6px 0 0;
+}
+
+.scores-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.score-card{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:13px;
+}
+
+.score-league{
+  color:var(--gold);
+  font-size:11px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.score-teams{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.score-number{
+  font-size:19px;
+  white-space:nowrap;
+  color:var(--gold);
+}
+
+.score-status{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:9px;
+}
+
+@media(max-width:500px){
+  .scores-list{
+    grid-template-columns:1fr;
+  }
+}
 @media(max-width:850px){
   .layout{grid-template-columns:1fr}
   .sidebar{margin-top:5px}
@@ -377,7 +451,24 @@ video{
   </div>
 
 </div>
+<div class="page">
+  <section class="scores-panel">
+    <div class="scores-heading">
+      <div>
+        <h2>⚽ FOOTBALL SCORES</h2>
+        <p>Fixtures, results and live matches · Kampala time</p>
+      </div>
 
+      <button class="control-btn gold" onclick="loadScores()">
+        ↻ Refresh Scores
+      </button>
+    </div>
+
+    <div id="scores" class="scores-list">
+      <div class="loading">Loading football scores...</div>
+    </div>
+  </section>
+</div>
 <div class="footer">
   MATCHBLAST TV · FEEL EVERY MATCH
 </div>
@@ -729,8 +820,118 @@ async function togglePiP(){
   }
 }
 
+function kampalaDate(){
+  const parts=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Africa/Kampala",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(new Date());
+
+  const values={};
+  parts.forEach(p=>values[p.type]=p.value);
+
+  return values.year+"-"+values.month+"-"+values.day;
+}
+
+async function loadScores(){
+  const box=document.getElementById("scores");
+
+  box.innerHTML='<div class="loading">Loading fixtures...</div>';
+
+  try{
+    const response=await fetch(
+      "/api/fixtures?date="+kampalaDate(),
+      {cache:"no-store"}
+    );
+
+    if(!response.ok){
+      throw new Error("Server error "+response.status);
+    }
+
+    const data=await response.json();
+
+    if(data.errors&&Object.keys(data.errors).length){
+      throw new Error("Football API error");
+    }
+
+    const matches=data.response||[];
+
+    if(!matches.length){
+      box.innerHTML='<div class="empty">No fixtures scheduled today.</div>';
+      return;
+    }
+
+    box.innerHTML="";
+
+    matches.forEach(match=>{
+      const fixture=match.fixture||{};
+      const league=match.league||{};
+      const teams=match.teams||{};
+      const goals=match.goals||{};
+      const status=fixture.status||{};
+
+      const home=teams.home?.name||"Home";
+      const away=teams.away?.name||"Away";
+
+      const homeScore=goals.home===null?"-":goals.home;
+      const awayScore=goals.away===null?"-":goals.away;
+
+      let matchStatus="Upcoming";
+
+      if(status.elapsed!==null&&status.elapsed!==undefined){
+        matchStatus="🔴 LIVE · "+status.elapsed+"'";
+      }else if(status.short==="FT"){
+        matchStatus="FULL TIME";
+      }else if(status.short==="NS"){
+        matchStatus="Upcoming";
+      }else{
+        matchStatus=status.long||"Match";
+      }
+
+      const card=document.createElement("div");
+      card.className="score-card";
+
+      card.innerHTML=`
+        <div class="score-league">
+          ${escapeHTML(league.name||"Football")}
+        </div>
+
+        <div class="score-teams">
+          <span>${escapeHTML(home)}</span>
+
+          <span class="score-number">
+            ${homeScore} - ${awayScore}
+          </span>
+
+          <span>${escapeHTML(away)}</span>
+        </div>
+
+        <div class="score-status">
+          ${escapeHTML(matchStatus)}
+        </div>
+      `;
+
+      box.appendChild(card);
+    });
+
+  }catch(error){
+
+    box.innerHTML=`
+      <div class="empty">
+        Scores unavailable.
+        <br>
+        ${escapeHTML(error.message)}
+        <br>
+        Please try refreshing later.
+      </div>
+    `;
+  }
+}
+
 loadChannels();
-</script>
+loadScores();
+        </script>
 
 </body>
 </html>
