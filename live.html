@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -504,6 +505,13 @@ video{
 
   .score-number{font-size:17px}
 }
+
+.footer{
+  text-align:center;
+  padding:20px;
+  color:#64748b;
+  font-size:12px;
+}
 </style>
 </head>
 
@@ -961,7 +969,7 @@ function playChannel(channel,resetRetries=true){
 }
 
 video.addEventListener("playing",()=>{
-  setStatus("LIVE NOW · "+(currentChannel?.name||""),"online");
+  setStatus("LIVE NOW · "+(currentChannel?.name||"Match stream"),"online");
 });
 
 video.addEventListener("waiting",()=>{
@@ -1064,19 +1072,17 @@ function kampalaDate(){
   return values.year+"-"+values.month+"-"+values.day;
 }
 
-/* WATCH MATCH */
+/* WATCH MATCH - CONNECT ADMIN STREAMS */
 
-function watchMatch(index){
+async function watchMatch(index){
 
-  const match=fixtureMatches[index];
+  const fixture=fixtureMatches[index];
+  if(!fixture)return;
 
-  if(!match)return;
-
-  const home=match.teams?.home?.name||"Home";
-  const away=match.teams?.away?.name||"Away";
-  const league=match.league?.name||"Football";
-  const status=match.fixture?.status||{};
-  const short=status.short||"NS";
+  const home=fixture.teams?.home?.name||"Home";
+  const away=fixture.teams?.away?.name||"Away";
+  const league=fixture.league?.name||"Football";
+  const status=fixture.fixture?.status||{};
 
   const title=home+" vs "+away;
 
@@ -1089,60 +1095,156 @@ function watchMatch(index){
 
   selectedBox.classList.add("show");
   selectedTitle.textContent="⚽ "+title;
+  selectedSub.textContent=league+" · "+(status.long||"Match selected");
 
-  selectedSub.textContent=
-    league+" · "+(status.long||"Match selected");
-
-  const player=document.getElementById("playerBox");
-
-  player.scrollIntoView({
+  document.getElementById("playerBox").scrollIntoView({
     behavior:"smooth",
     block:"center"
   });
 
-  /*
-    Try to find a channel whose name/title
-    contains both teams' names.
-  */
+  setStatus("Searching for match stream...");
 
-  const team1=home.toLowerCase();
-  const team2=away.toLowerCase();
+  try{
 
-  const matchingChannel=channels.find(channel=>{
+    const response=await fetch("/api/matches",{
+      cache:"no-store"
+    });
 
-    const text=(
-      (channel.name||"")+" "+
-      (channel.title||"")
-    ).toLowerCase();
+    if(!response.ok){
+      throw new Error("Unable to retrieve saved match streams.");
+    }
 
-    return text.includes(team1)&&text.includes(team2);
+    const savedMatches=await response.json();
 
-  });
+    if(!Array.isArray(savedMatches)){
+      throw new Error("Invalid match stream data.");
+    }
 
-  if(matchingChannel){
+    function normalizeName(name){
+      return String(name||"")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g,"");
+    }
 
-    playChannel(matchingChannel);
+    const homeName=normalizeName(home);
+    const awayName=normalizeName(away);
 
-    setStatus("Selected match channel: "+matchingChannel.name,"online");
+    const saved=savedMatches.find(m=>{
 
-  }else{
+      if(m.enabled===false||!m.url)return false;
 
-    setStatus(
-      "Match selected. Choose an available channel to watch.",
-      ""
-    );
+      const savedHome=normalizeName(m.home);
+      const savedAway=normalizeName(m.away);
 
-    /*
-      Scroll to channels if no dedicated match stream
-      has been connected yet.
-    */
+      return(
+        (savedHome===homeName&&savedAway===awayName)||
+        (savedHome===awayName&&savedAway===homeName)
+      );
+
+    });
+
+    if(saved){
+
+      playMatchStream(saved);
+      return;
+
+    }
+
+    setStatus("No stream configured for this match yet.","error");
+
+    selectedSub.textContent=
+      league+" · Stream not yet configured";
 
     document.getElementById("channels").scrollIntoView({
       behavior:"smooth",
       block:"center"
     });
 
+  }catch(error){
+
+    console.error(error);
+
+    setStatus(error.message,"error");
+
   }
+
+}
+
+/* DEDICATED MATCH PLAYER */
+
+function playMatchStream(match){
+
+  if(!match||!match.url)return;
+
+  currentChannel=null;
+  retryCount=0;
+
+  clearPlayer();
+  updateActiveCard();
+
+  matchTitle.textContent=match.home+" vs "+match.away;
+  channelTitle.textContent=match.league||"Live Football";
+
+  setStatus("Connecting to match stream...");
+
+  const url=match.url.trim();
+
+  if(
+    url.includes(".m3u8")&&
+    window.Hls&&
+    Hls.isSupported()
+  ){
+
+    hls=new Hls({
+      enableWorker:true,
+      lowLatencyMode:true,
+      maxBufferLength:20
+    });
+
+    hls.loadSource(url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+
+      video.play().catch(()=>{
+        setStatus("Stream ready. Tap Play to start.","online");
+      });
+
+    });
+
+    hls.on(Hls.Events.ERROR,(event,data)=>{
+
+      if(!data.fatal)return;
+
+      setStatus("Stream error. Check the stream URL.","error");
+
+    });
+
+  }else{
+
+    video.src=url;
+
+    video.play().catch(()=>{
+      setStatus("Stream ready. Tap Play to start.","online");
+    });
+
+    video.onerror=()=>{
+      setStatus("Unable to play this stream.","error");
+    };
+
+  }
+
+  const selectedBox=document.getElementById("selectedMatch");
+  const selectedTitle=document.getElementById("selectedMatchTitle");
+  const selectedSub=document.getElementById("selectedMatchSub");
+
+  selectedBox.classList.add("show");
+
+  selectedTitle.textContent=
+    "🔴 "+match.home+" vs "+match.away;
+
+  selectedSub.textContent=
+    (match.league||"Football")+" · MATCH STREAM";
 
 }
 
