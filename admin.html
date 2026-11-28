@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>MATCHBLAST TV | Channel Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#080d19;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:20px;
+  background:#101a2d;
+  border-bottom:1px solid #24344e;
+}
+.logo{
+  color:#38bdf8;
+  font-weight:900;
+  font-size:23px;
+}
+.logo span{color:#fff}
+.subtitle{color:#94a3b8;margin-top:6px}
+.container{
+  max-width:850px;
+  margin:auto;
+  padding:18px;
+}
+.card{
+  background:#111c30;
+  border:1px solid #24344e;
+  border-radius:15px;
+  padding:18px;
+  margin-bottom:16px;
+}
+input{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border-radius:9px;
+  border:1px solid #34445e;
+  background:#080d19;
+  color:white;
+  font-size:15px;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:13px 16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{
+  background:#0284c7;
+  color:white;
+  width:100%;
+}
+.save{
+  background:#16a34a;
+  color:white;
+  width:100%;
+  font-size:16px;
+}
+.logout{
+  background:#334155;
+  color:white;
+}
+.channel{
+  background:#0b1424;
+  border:1px solid #26364e;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:14px;
+}
+.channel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.channel-number{
+  font-size:18px;
+  font-weight:bold;
+  color:#38bdf8;
+}
+.status{
+  font-size:12px;
+  color:#94a3b8;
+}
+.toggle{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#4ade80;
+  font-weight:bold;
+}
+.toggle input{
+  width:22px;
+  height:22px;
+  margin:0;
+  accent-color:#16a34a;
+}
+label{
+  display:block;
+  color:#94a3b8;
+  font-size:13px;
+  margin-top:12px;
+}
+.message{
+  padding:12px;
+  margin:12px 0;
+  border-radius:8px;
+  display:none;
+}
+.success{background:#064e3b;color:#a7f3d0}
+.error{background:#7f1d1d;color:#fecaca}
+.small{color:#94a3b8;font-size:13px;line-height:1.6}
+#dashboard{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">MATCHBLAST <span>TV</span></div>
+  <div class="subtitle">Private Channel Control Room</div>
+</header>
+
+<div class="container">
+
+<div id="login" class="card">
+  <h2>🔐 Admin Login</h2>
+  <p class="small">Enter your channel administrator password.</p>
+
+  <input
+    type="password"
+    id="password"
+    placeholder="Admin password"
+    autocomplete="current-password"
+  >
+
+  <button class="primary" onclick="login()">LOGIN</button>
+
+  <div id="loginMessage" class="message error"></div>
+</div>
+
+<div id="dashboard">
+
+  <div class="card">
+    <h2>📺 Channel Manager</h2>
+    <p class="small">
+      Manage your 10 football channels. Enter authorized stream links,
+      set match titles and enable channels when ready.
+    </p>
+
+    <button class="logout" onclick="logout()">LOG OUT</button>
+  </div>
+
+  <div id="channels"></div>
+
+  <div class="card">
+    <button class="save" onclick="saveChannels()">
+      💾 SAVE ALL CHANNELS
+    </button>
+
+    <div id="saveMessage" class="message"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+let adminPassword = "";
+let channelData = [];
+
+const defaults = [
+  "Main Event",
+  "Premier League",
+  "Champions League",
+  "La Liga",
+  "Serie A",
+  "Bundesliga",
+  "African Football",
+  "Uganda Football",
+  "Other Matches",
+  "Special Events"
+];
+
+async function login(){
+  const pass = document.getElementById("password").value.trim();
+  const msg = document.getElementById("loginMessage");
+
+  if(!pass){
+    showMessage(msg,"Please enter your password.","error");
+    return;
+  }
+
+  adminPassword = pass;
+
+  try{
+    const response = await fetch("/api/channels",{
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      throw new Error("Channel API unavailable");
+    }
+
+    const data = await response.json();
+
+    if(!Array.isArray(data)){
+      throw new Error("Invalid channel data");
+    }
+
+    channelData = data;
+
+    document.getElementById("login").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+
+    renderChannels();
+
+  }catch(error){
+    adminPassword = "";
+    showMessage(msg,"Unable to load channels. Check your website deployment.","error");
+  }
+}
+
+function renderChannels(){
+  const container = document.getElementById("channels");
+  container.innerHTML="";
+
+  for(let i=0;i<10;i++){
+    const c=channelData[i] || {
+      id:i+1,
+      name:"MATCHBLAST "+(i+1),
+      title:defaults[i],
+      url:"",
+      enabled:false
+    };
+
+    const div=document.createElement("div");
+    div.className="channel";
+
+    div.innerHTML=`
+      <div class="channel-head">
+        <div class="channel-number">CHANNEL ${i+1}</div>
+
+        <label class="toggle">
+          <input type="checkbox" class="enabled" ${c.enabled?"checked":""}>
+          ON
+        </label>
+      </div>
+
+      <label>Channel Name</label>
+      <input class="name" maxlength="60" value="${escapeHTML(c.name)}">
+
+      <label>Match / Programme Title</label>
+      <input class="title" maxlength="100" value="${escapeHTML(c.title)}">
+
+      <label>Authorized Stream URL (HTTPS)</label>
+      <input class="url" type="url" placeholder="https://example.com/live.m3u8" value="${escapeHTML(c.url)}">
+
+      <div class="small">
+        ${c.url ? "Stream URL configured" : "No stream configured yet"}
+      </div>
+    `;
+
+    container.appendChild(div);
+  }
+}
+
+async function saveChannels(){
+  const cards=document.querySelectorAll(".channel");
+  const msg=document.getElementById("saveMessage");
+
+  const updated=[];
+
+  for(let i=0;i<cards.length;i++){
+    const card=cards[i];
+
+    const name=card.querySelector(".name").value.trim();
+    const title=card.querySelector(".title").value.trim();
+    const url=card.querySelector(".url").value.trim();
+    const enabled=card.querySelector(".enabled").checked;
+
+    if(url){
+      try{
+        const parsed=new URL(url);
+
+        if(parsed.protocol!=="https:"){
+          showMessage(msg,"Channel "+(i+1)+" must use HTTPS.","error");
+          return;
+        }
+      }catch{
+        showMessage(msg,"Invalid stream URL on Channel "+(i+1),"error");
+        return;
+      }
+    }
+
+    if(enabled && !url){
+      showMessage(msg,"Channel "+(i+1)+" cannot be enabled without a stream URL.","error");
+      return;
+    }
+
+    updated.push({
+      id:i+1,
+      name:name || "MATCHBLAST "+(i+1),
+      title:title || defaults[i],
+      url:url,
+      enabled:enabled
+    });
+  }
+
+  showMessage(msg,"Saving channels...","success");
+
+  try{
+    const response=await fetch("/api/channels",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+adminPassword
+      },
+      body:JSON.stringify(updated)
+    });
+
+    const result=await response.json();
+
+    if(!response.ok){
+      throw new Error(result.error || "Save failed");
+    }
+
+    channelData=updated;
+
+    showMessage(msg,"✅ All 10 channels saved successfully!","success");
+
+  }catch(error){
+    showMessage(msg,"❌ "+error.message,"error");
+  }
+}
+
+function logout(){
+  adminPassword="";
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("password").value="";
+}
+
+function showMessage(element,text,type){
+  element.textContent=text;
+  element.className="message "+type;
+  element.style.display="block";
+}
+
+function escapeHTML(value){
+  return String(value||"").replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
+  });
+}
+</script>
+
+</body>
+</html>
