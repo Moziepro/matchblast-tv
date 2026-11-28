@@ -87,9 +87,7 @@ header{
   padding:18px;
 }
 
-.hero{
-  margin-bottom:18px;
-}
+.hero{margin-bottom:18px}
 
 .hero h1{
   font-size:25px;
@@ -158,6 +156,7 @@ video{
   padding:12px;
   background:#111827;
   border-top:1px solid #263449;
+  flex-wrap:wrap;
 }
 
 .control-btn{
@@ -184,13 +183,6 @@ video{
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:12px;
-}
-
-.info-top{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
 }
 
 .match-title{
@@ -319,13 +311,6 @@ video{
   line-height:1.6;
 }
 
-.footer{
-  text-align:center;
-  padding:28px 15px;
-  color:#64748b;
-  font-size:12px;
-}
-
 .loading{
   padding:20px;
   text-align:center;
@@ -368,9 +353,7 @@ video{
   gap:20px;
 }
 
-.score-section{
-  width:100%;
-}
+.score-section{width:100%}
 
 .score-section-title{
   display:flex;
@@ -428,6 +411,58 @@ video{
   margin-top:9px;
 }
 
+.watch-btn{
+  width:100%;
+  margin-top:12px;
+  padding:11px;
+  background:linear-gradient(135deg,#f5c542,#e09a05);
+  color:#111827;
+  border:0;
+  border-radius:8px;
+  font-weight:900;
+  font-size:13px;
+  cursor:pointer;
+  transition:.15s;
+}
+
+.watch-btn:hover{
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+}
+
+.watch-btn:active{
+  transform:scale(.98);
+}
+
+.watch-btn.live{
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  color:#fff;
+}
+
+.selected-match{
+  display:none;
+  margin-top:12px;
+  padding:12px;
+  border:1px solid rgba(245,197,66,.45);
+  background:#1c2638;
+  border-radius:10px;
+}
+
+.selected-match.show{display:block}
+
+.selected-match-title{
+  color:var(--gold);
+  font-weight:bold;
+  font-size:14px;
+}
+
+.selected-match-sub{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:5px;
+  line-height:1.5;
+}
+
 /* MOBILE */
 
 @media(max-width:850px){
@@ -454,8 +489,6 @@ video{
   .hero h1{font-size:21px}
 
   .channel-list{grid-template-columns:1fr}
-
-  .controls{flex-wrap:wrap}
 
   .control-btn{flex:1}
 
@@ -516,16 +549,24 @@ video{
       </div>
 
       <div class="info">
-        <div class="info-top">
-          <div>
-            <div class="match-title" id="matchTitle">Select a channel</div>
-            <div class="channel-title" id="channelTitle">MATCHBLAST TV Live</div>
-          </div>
+
+        <div class="match-title" id="matchTitle">
+          Select a channel
+        </div>
+
+        <div class="channel-title" id="channelTitle">
+          MATCHBLAST TV Live
+        </div>
+
+        <div class="selected-match" id="selectedMatch">
+          <div class="selected-match-title" id="selectedMatchTitle"></div>
+          <div class="selected-match-sub" id="selectedMatchSub"></div>
         </div>
 
         <div class="connection" id="connection">
           Connecting to channels...
         </div>
+
       </div>
 
     </main>
@@ -590,6 +631,7 @@ let channels=[];
 let currentChannel=null;
 let retryCount=0;
 let retryTimer=null;
+let fixtureMatches=[];
 
 function setStatus(text,type=""){
   connection.textContent=text;
@@ -605,6 +647,8 @@ function escapeHTML(value){
     "'":"&#39;"
   }[char]));
 }
+
+/* LOAD CHANNELS */
 
 async function loadChannels(){
 
@@ -761,6 +805,8 @@ async function loadChannels(){
   }
 }
 
+/* RENDER CHANNELS */
+
 function renderChannels(){
 
   channelsBox.innerHTML="";
@@ -807,6 +853,8 @@ function updateActiveCard(){
 
   });
 }
+
+/* PLAYER */
 
 function clearPlayer(){
 
@@ -998,6 +1046,8 @@ async function togglePiP(){
   }
 }
 
+/* KAMPALA DATE */
+
 function kampalaDate(){
 
   const parts=new Intl.DateTimeFormat("en-CA",{
@@ -1012,6 +1062,88 @@ function kampalaDate(){
   parts.forEach(p=>values[p.type]=p.value);
 
   return values.year+"-"+values.month+"-"+values.day;
+}
+
+/* WATCH MATCH */
+
+function watchMatch(index){
+
+  const match=fixtureMatches[index];
+
+  if(!match)return;
+
+  const home=match.teams?.home?.name||"Home";
+  const away=match.teams?.away?.name||"Away";
+  const league=match.league?.name||"Football";
+  const status=match.fixture?.status||{};
+  const short=status.short||"NS";
+
+  const title=home+" vs "+away;
+
+  matchTitle.textContent=title;
+  channelTitle.textContent=league;
+
+  const selectedBox=document.getElementById("selectedMatch");
+  const selectedTitle=document.getElementById("selectedMatchTitle");
+  const selectedSub=document.getElementById("selectedMatchSub");
+
+  selectedBox.classList.add("show");
+  selectedTitle.textContent="⚽ "+title;
+
+  selectedSub.textContent=
+    league+" · "+(status.long||"Match selected");
+
+  const player=document.getElementById("playerBox");
+
+  player.scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+
+  /*
+    Try to find a channel whose name/title
+    contains both teams' names.
+  */
+
+  const team1=home.toLowerCase();
+  const team2=away.toLowerCase();
+
+  const matchingChannel=channels.find(channel=>{
+
+    const text=(
+      (channel.name||"")+" "+
+      (channel.title||"")
+    ).toLowerCase();
+
+    return text.includes(team1)&&text.includes(team2);
+
+  });
+
+  if(matchingChannel){
+
+    playChannel(matchingChannel);
+
+    setStatus("Selected match channel: "+matchingChannel.name,"online");
+
+  }else{
+
+    setStatus(
+      "Match selected. Choose an available channel to watch.",
+      ""
+    );
+
+    /*
+      Scroll to channels if no dedicated match stream
+      has been connected yet.
+    */
+
+    document.getElementById("channels").scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+
+  }
+
 }
 
 /* FOOTBALL SCORES */
@@ -1041,6 +1173,8 @@ async function loadScores(){
     }
 
     const matches=data.response||[];
+
+    fixtureMatches=matches;
 
     if(!matches.length){
 
@@ -1149,6 +1283,10 @@ async function loadScores(){
               ? "- -"
               : gh+" - "+ga;
 
+          const matchIndex=fixtureMatches.indexOf(match);
+
+          const isLive=["1H","2H","HT","ET","BT","P","LIVE"].includes(short);
+
           html+=`
 
             <div class="score-card">
@@ -1166,6 +1304,13 @@ async function loadScores(){
               <div class="score-status">
                 ${escapeHTML(label)}
               </div>
+
+              <button
+                class="watch-btn ${isLive?"live":""}"
+                onclick="watchMatch(${matchIndex})"
+              >
+                ${isLive?"🔴 WATCH LIVE":"▶ WATCH MATCH"}
+              </button>
 
             </div>
 
@@ -1215,10 +1360,11 @@ async function loadScores(){
 loadChannels();
 loadScores();
 
-/* AUTO-REFRESH FOOTBALL SCORES EVERY 60 SECONDS */
+/* AUTO-REFRESH SCORES EVERY 60 SECONDS */
+
 setInterval(loadScores,60000);
 
 </script>
 
 </body>
-  </html>
+</html>
