@@ -57,6 +57,12 @@ export async function onRequest({ request, env }) {
       { status: 401 }
     );
   }
+  if (request.headers.get("X-Admin-Action") === "login") {
+  return Response.json({
+    success: true,
+    message: "Admin authentication successful"
+  });
+  }
 
   let body;
 
