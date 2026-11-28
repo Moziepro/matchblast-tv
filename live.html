@@ -108,9 +108,7 @@ header{
   gap:18px;
 }
 
-.main{
-  min-width:0;
-}
+.main{min-width:0}
 
 .player-box{
   background:#000;
@@ -967,7 +965,7 @@ async function toggleFullscreen(){
 
   }catch(error){
 
-    setStatus("Fullscreen unavailable on this device.");
+    setStatus("Fullscreen unavailable.");
 
   }
 }
@@ -1212,10 +1210,15 @@ async function loadScores(){
   }
 }
 
+/* INITIAL LOAD */
+
 loadChannels();
 loadScores();
+
+/* AUTO-REFRESH FOOTBALL SCORES EVERY 60 SECONDS */
+setInterval(loadScores,60000);
 
 </script>
 
 </body>
-</html>
+  </html>
