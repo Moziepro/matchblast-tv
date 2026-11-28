@@ -52,12 +52,6 @@ header{
 
 .brand span{color:var(--gold)}
 
-.header-right{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
 .live-pill{
   background:#b91c1c;
   color:white;
@@ -117,12 +111,26 @@ header{
   position:relative;
 }
 
-video{
+video,
+.youtube-frame{
   display:block;
   width:100%;
   aspect-ratio:16/9;
   background:#000;
   object-fit:contain;
+}
+
+.youtube-frame{
+  display:none;
+  border:0;
+}
+
+.youtube-frame.active{
+  display:block;
+}
+
+video.hidden-player{
+  display:none;
 }
 
 .player-overlay{
@@ -132,6 +140,7 @@ video{
   display:flex;
   gap:8px;
   pointer-events:none;
+  z-index:2;
 }
 
 .overlay-live{
@@ -464,6 +473,13 @@ video{
   line-height:1.5;
 }
 
+.footer{
+  text-align:center;
+  padding:20px;
+  color:#64748b;
+  font-size:12px;
+}
+
 /* MOBILE */
 
 @media(max-width:850px){
@@ -505,13 +521,6 @@ video{
 
   .score-number{font-size:17px}
 }
-
-.footer{
-  text-align:center;
-  padding:20px;
-  color:#64748b;
-  font-size:12px;
-}
 </style>
 </head>
 
@@ -520,10 +529,8 @@ video{
 <header>
   <div class="brand">MATCHBLAST <span>TV</span></div>
 
-  <div class="header-right">
-    <div class="live-pill">
-      <span class="dot"></span> LIVE
-    </div>
+  <div class="live-pill">
+    <span class="dot"></span> LIVE
   </div>
 </header>
 
@@ -542,6 +549,15 @@ video{
 
         <video id="video" playsinline autoplay controls></video>
 
+        <iframe
+          id="youtubeFrame"
+          class="youtube-frame"
+          title="YouTube Live Player"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+
         <div class="player-overlay">
           <div class="overlay-live">● LIVE</div>
           <div class="overlay-label">MATCHBLAST TV</div>
@@ -558,9 +574,7 @@ video{
 
       <div class="info">
 
-        <div class="match-title" id="matchTitle">
-          Select a channel
-        </div>
+        <div class="match-title" id="matchTitle">Select a channel</div>
 
         <div class="channel-title" id="channelTitle">
           MATCHBLAST TV Live
@@ -596,8 +610,6 @@ video{
 
 </div>
 
-<!-- FOOTBALL SCORES -->
-
 <div class="page">
 
   <section class="scores-panel">
@@ -626,8 +638,10 @@ video{
 </div>
 
 <script>
+"use strict";
 
 const video=document.getElementById("video");
+const youtubeFrame=document.getElementById("youtubeFrame");
 const channelsBox=document.getElementById("channels");
 const connection=document.getElementById("connection");
 const matchTitle=document.getElementById("matchTitle");
@@ -641,19 +655,115 @@ let retryCount=0;
 let retryTimer=null;
 let fixtureMatches=[];
 
+/* STATUS */
+
 function setStatus(text,type=""){
   connection.textContent=text;
   connection.className="connection "+type;
 }
 
 function escapeHTML(value){
-  return String(value||"").replace(/[&<>"']/g,char=>({
+  return String(value??"").replace(/[&<>"']/g,char=>({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
     '"':"&quot;",
     "'":"&#39;"
   }[char]));
+}
+
+/* YOUTUBE URL DETECTION */
+
+function getYouTubeEmbed(url){
+
+  try{
+
+    const u=new URL(url);
+    const host=u.hostname.toLowerCase();
+    let id="";
+
+    if(host==="youtu.be"){
+      id=u.pathname.split("/").filter(Boolean)[0]||"";
+    }
+
+    else if([
+      "youtube.com",
+      "www.youtube.com",
+      "m.youtube.com",
+      "youtube-nocookie.com",
+      "www.youtube-nocookie.com"
+    ].includes(host)){
+
+      id=u.searchParams.get("v")||"";
+
+      if(!id){
+
+        const parts=u.pathname.split("/").filter(Boolean);
+
+        if(["live","embed","shorts"].includes(parts[0])){
+          id=parts[1]||"";
+        }
+      }
+    }
+
+    if(!/^[A-Za-z0-9_-]{11}$/.test(id)){
+      return null;
+    }
+
+    return "https://www.youtube-nocookie.com/embed/"
+      +encodeURIComponent(id)
+      +"?autoplay=1&playsinline=1&controls=1&rel=0";
+
+  }catch(error){
+
+    return null;
+
+  }
+}
+
+function playYouTube(url){
+
+  const embed=getYouTubeEmbed(url);
+
+  if(!embed)return false;
+
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.classList.add("hidden-player");
+
+  youtubeFrame.src=embed;
+  youtubeFrame.classList.add("active");
+
+  setStatus("YouTube player loaded. Press Play inside the video if needed.","online");
+
+  return true;
+}
+
+/* PLAYER CLEANUP */
+
+function clearPlayer(){
+
+  if(retryTimer){
+    clearTimeout(retryTimer);
+    retryTimer=null;
+  }
+
+  if(hls){
+    hls.destroy();
+    hls=null;
+  }
+
+  youtubeFrame.src="about:blank";
+  youtubeFrame.classList.remove("active");
+
+  video.classList.remove("hidden-player");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+
+  video.onerror=null;
+  video.onloadeddata=null;
 }
 
 /* LOAD CHANNELS */
@@ -780,6 +890,9 @@ async function loadChannels(){
 
       setStatus("Preparing live football broadcasts.");
 
+      clearPlayer();
+      currentChannel=null;
+
       return;
     }
 
@@ -862,24 +975,7 @@ function updateActiveCard(){
   });
 }
 
-/* PLAYER */
-
-function clearPlayer(){
-
-  if(retryTimer){
-    clearTimeout(retryTimer);
-    retryTimer=null;
-  }
-
-  if(hls){
-    hls.destroy();
-    hls=null;
-  }
-
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-}
+/* PLAY CHANNEL */
 
 function playChannel(channel,resetRetries=true){
 
@@ -899,7 +995,13 @@ function playChannel(channel,resetRetries=true){
 
   const url=channel.url.trim();
 
-  if(url.includes(".m3u8")&&window.Hls&&Hls.isSupported()){
+  /* YOUTUBE */
+
+  if(playYouTube(url))return;
+
+  /* HLS */
+
+  if(url.toLowerCase().includes(".m3u8")&&window.Hls&&Hls.isSupported()){
 
     hls=new Hls({
       enableWorker:true,
@@ -951,7 +1053,11 @@ function playChannel(channel,resetRetries=true){
 
     });
 
-  }else{
+  }
+
+  /* NATIVE VIDEO */
+
+  else{
 
     video.src=url;
 
@@ -967,6 +1073,8 @@ function playChannel(channel,resetRetries=true){
 
   }
 }
+
+/* VIDEO EVENTS */
 
 video.addEventListener("playing",()=>{
   setStatus("LIVE NOW · "+(currentChannel?.name||"Match stream"),"online");
@@ -984,7 +1092,14 @@ video.addEventListener("ended",()=>{
   setStatus("Stream ended.","error");
 });
 
+/* PLAY / PAUSE */
+
 function togglePlay(){
+
+  if(youtubeFrame.classList.contains("active")){
+    setStatus("Use the YouTube video controls to play or pause.","online");
+    return;
+  }
 
   if(video.paused){
 
@@ -999,6 +1114,8 @@ function togglePlay(){
   }
 }
 
+/* FULLSCREEN */
+
 async function toggleFullscreen(){
 
   const box=document.getElementById("playerBox");
@@ -1006,17 +1123,11 @@ async function toggleFullscreen(){
   try{
 
     if(document.fullscreenElement){
-
       await document.exitFullscreen();
-
     }else if(box.requestFullscreen){
-
       await box.requestFullscreen();
-
     }else if(video.webkitEnterFullscreen){
-
       video.webkitEnterFullscreen();
-
     }
 
   }catch(error){
@@ -1026,25 +1137,26 @@ async function toggleFullscreen(){
   }
 }
 
+/* PICTURE IN PICTURE */
+
 async function togglePiP(){
+
+  if(youtubeFrame.classList.contains("active")){
+    setStatus("PiP is not available for embedded YouTube.");
+    return;
+  }
 
   try{
 
     if(!document.pictureInPictureEnabled){
-
       setStatus("Picture-in-picture is not supported.");
       return;
-
     }
 
     if(document.pictureInPictureElement){
-
       await document.exitPictureInPicture();
-
     }else{
-
       await video.requestPictureInPicture();
-
     }
 
   }catch(error){
@@ -1072,7 +1184,7 @@ function kampalaDate(){
   return values.year+"-"+values.month+"-"+values.day;
 }
 
-/* WATCH MATCH - CONNECT ADMIN STREAMS */
+/* WATCH MATCH */
 
 async function watchMatch(index){
 
@@ -1106,9 +1218,7 @@ async function watchMatch(index){
 
   try{
 
-    const response=await fetch("/api/matches",{
-      cache:"no-store"
-    });
+    const response=await fetch("/api/matches",{cache:"no-store"});
 
     if(!response.ok){
       throw new Error("Unable to retrieve saved match streams.");
@@ -1144,16 +1254,13 @@ async function watchMatch(index){
     });
 
     if(saved){
-
       playMatchStream(saved);
       return;
-
     }
 
     setStatus("No stream configured for this match yet.","error");
 
-    selectedSub.textContent=
-      league+" · Stream not yet configured";
+    selectedSub.textContent=league+" · Stream not yet configured";
 
     document.getElementById("channels").scrollIntoView({
       behavior:"smooth",
@@ -1163,11 +1270,9 @@ async function watchMatch(index){
   }catch(error){
 
     console.error(error);
-
     setStatus(error.message,"error");
 
   }
-
 }
 
 /* DEDICATED MATCH PLAYER */
@@ -1189,8 +1294,14 @@ function playMatchStream(match){
 
   const url=match.url.trim();
 
+  /* YOUTUBE */
+
+  if(playYouTube(url))return;
+
+  /* HLS */
+
   if(
-    url.includes(".m3u8")&&
+    url.toLowerCase().includes(".m3u8")&&
     window.Hls&&
     Hls.isSupported()
   ){
@@ -1205,11 +1316,9 @@ function playMatchStream(match){
     hls.attachMedia(video);
 
     hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-
       video.play().catch(()=>{
         setStatus("Stream ready. Tap Play to start.","online");
       });
-
     });
 
     hls.on(Hls.Events.ERROR,(event,data)=>{
@@ -1220,7 +1329,11 @@ function playMatchStream(match){
 
     });
 
-  }else{
+  }
+
+  /* NATIVE VIDEO */
+
+  else{
 
     video.src=url;
 
@@ -1240,12 +1353,9 @@ function playMatchStream(match){
 
   selectedBox.classList.add("show");
 
-  selectedTitle.textContent=
-    "🔴 "+match.home+" vs "+match.away;
+  selectedTitle.textContent="🔴 "+match.home+" vs "+match.away;
 
-  selectedSub.textContent=
-    (match.league||"Football")+" · MATCH STREAM";
-
+  selectedSub.textContent=(match.league||"Football")+" · MATCH STREAM";
 }
 
 /* FOOTBALL SCORES */
@@ -1254,8 +1364,7 @@ async function loadScores(){
 
   const box=document.getElementById("scores");
 
-  box.innerHTML=
-    '<div class="loading">Loading football scores...</div>';
+  box.innerHTML='<div class="loading">Loading football scores...</div>';
 
   try{
 
@@ -1280,8 +1389,7 @@ async function loadScores(){
 
     if(!matches.length){
 
-      box.innerHTML=
-        '<div class="empty">No fixtures scheduled today.</div>';
+      box.innerHTML='<div class="empty">No fixtures scheduled today.</div>';
 
       return;
     }
@@ -1295,17 +1403,11 @@ async function loadScores(){
       const status=match.fixture?.status?.short||"NS";
 
       if(["1H","2H","HT","ET","BT","P","LIVE"].includes(status)){
-
         live.push(match);
-
       }else if(["FT","AET","PEN"].includes(status)){
-
         completed.push(match);
-
       }else{
-
         upcoming.push(match);
-
       }
 
     });
@@ -1315,14 +1417,11 @@ async function loadScores(){
       if(!list.length)return "";
 
       let html=`
-
         <section class="score-section">
-
           <h3 class="score-section-title">
             ${emoji} ${title}
             <span>${list.length}</span>
           </h3>
-
       `;
 
       const leagues={};
@@ -1342,11 +1441,9 @@ async function loadScores(){
       Object.keys(leagues).forEach(league=>{
 
         html+=`
-
           <div class="score-league">
             ${escapeHTML(league)}
           </div>
-
         `;
 
         leagues[league].forEach(match=>{
@@ -1363,21 +1460,13 @@ async function loadScores(){
           let label=status.long||"Upcoming";
 
           if(status.elapsed!==null&&status.elapsed!==undefined){
-
             label="🔴 LIVE · "+status.elapsed+"'";
-
           }else if(short==="HT"){
-
             label="HALF TIME";
-
           }else if(["FT","AET","PEN"].includes(short)){
-
             label="FULL TIME";
-
           }else if(short==="NS"){
-
             label="UPCOMING";
-
           }
 
           const score=
@@ -1390,17 +1479,12 @@ async function loadScores(){
           const isLive=["1H","2H","HT","ET","BT","P","LIVE"].includes(short);
 
           html+=`
-
             <div class="score-card">
 
               <div class="score-teams">
-
                 <span>${escapeHTML(home)}</span>
-
                 <span class="score-number">${score}</span>
-
                 <span>${escapeHTML(away)}</span>
-
               </div>
 
               <div class="score-status">
@@ -1415,7 +1499,6 @@ async function loadScores(){
               </button>
 
             </div>
-
           `;
 
         });
@@ -1428,30 +1511,20 @@ async function loadScores(){
     }
 
     box.innerHTML=
-
       renderSection("LIVE NOW","🔴",live)+
-
       renderSection("UPCOMING MATCHES","🗓️",upcoming)+
-
       renderSection("COMPLETED MATCHES","🏁",completed);
 
   }catch(error){
 
     box.innerHTML=`
-
       <div class="empty">
-
         Scores unavailable.
         <br>
-
         ${escapeHTML(error.message)}
-
         <br>
-
         Please try refreshing later.
-
       </div>
-
     `;
 
   }
@@ -1462,7 +1535,7 @@ async function loadScores(){
 loadChannels();
 loadScores();
 
-/* AUTO-REFRESH SCORES EVERY 60 SECONDS */
+/* AUTO-REFRESH SCORES */
 
 setInterval(loadScores,60000);
 
