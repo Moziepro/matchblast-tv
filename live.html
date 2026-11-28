@@ -4,153 +4,641 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MATCHBLAST TV - Live</title>
+<meta name="theme-color" content="#080b12">
+<title>MATCHBLAST TV | Live Football</title>
+
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
-header{padding:16px;background:#101a2c;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:bold;color:#f4c542}
-.container{padding:15px;max-width:1000px;margin:auto}
-.player{background:#000;border-radius:12px;overflow:hidden;position:relative}
-video{width:100%;display:block;aspect-ratio:16/9;background:#000}
-.status{padding:12px;color:#aaa}
-.channels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
-.channel{background:#152238;border:1px solid #263955;border-radius:10px;padding:14px;cursor:pointer}
-.channel.active{border:2px solid #f4c542}
-.channel strong{display:block;color:#f4c542;margin-bottom:5px}
-button{background:#f4c542;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
-@media(min-width:700px){.channels{grid-template-columns:repeat(3,1fr)}}
+:root{
+  --bg:#080b12;
+  --panel:#111827;
+  --panel2:#172235;
+  --border:#263449;
+  --gold:#f5c542;
+  --blue:#1595ff;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --green:#16d982;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  height:68px;
+  padding:0 18px;
+  background:#0d1421;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.brand{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-.5px;
+}
+.brand span{color:var(--gold)}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.live-pill{
+  background:#b91c1c;
+  color:white;
+  border-radius:20px;
+  padding:7px 12px;
+  font-weight:bold;
+  font-size:12px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:white;
+  animation:pulse 1.2s infinite;
+}
+@keyframes pulse{
+  50%{opacity:.3}
+}
+.page{
+  max-width:1200px;
+  margin:auto;
+  padding:18px;
+}
+.hero{
+  margin-bottom:18px;
+}
+.hero h1{
+  font-size:25px;
+  margin:0 0 6px;
+}
+.hero p{
+  color:var(--muted);
+  margin:0;
+  font-size:14px;
+}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 310px;
+  gap:18px;
+}
+.main{
+  min-width:0;
+}
+.player-box{
+  background:#000;
+  border:1px solid #202b3d;
+  border-radius:15px;
+  overflow:hidden;
+  position:relative;
+}
+video{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+  object-fit:contain;
+}
+.player-overlay{
+  position:absolute;
+  top:14px;
+  left:14px;
+  display:flex;
+  gap:8px;
+  pointer-events:none;
+}
+.overlay-live{
+  background:#c81e1e;
+  color:white;
+  font-weight:900;
+  font-size:12px;
+  border-radius:5px;
+  padding:7px 10px;
+}
+.overlay-label{
+  background:#111827dd;
+  padding:7px 10px;
+  border-radius:5px;
+  font-size:12px;
+  font-weight:bold;
+}
+.controls{
+  display:flex;
+  gap:8px;
+  padding:12px;
+  background:#111827;
+  border-top:1px solid #263449;
+}
+.control-btn{
+  background:#1e293b;
+  color:#fff;
+  border:1px solid #334155;
+  border-radius:8px;
+  padding:10px 13px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.control-btn:hover{background:#27364c}
+.control-btn.gold{
+  background:var(--gold);
+  color:#111827;
+  border:0;
+}
+.info{
+  margin-top:14px;
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.info-top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.match-title{
+  font-size:21px;
+  font-weight:bold;
+}
+.channel-title{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:6px;
+}
+.connection{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+}
+.connection.online{color:var(--green)}
+.connection.error{color:#f87171}
+.sidebar{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+}
+.side-head{
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.side-head h2{
+  font-size:16px;
+  margin:0;
+}
+.count{
+  color:var(--muted);
+  font-size:12px;
+}
+.channel-list{
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:650px;
+  overflow:auto;
+}
+.channel-card{
+  width:100%;
+  text-align:left;
+  padding:13px;
+  background:var(--panel2);
+  color:white;
+  border:1px solid #263449;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.15s;
+}
+.channel-card:hover{
+  border-color:var(--blue);
+  transform:translateY(-1px);
+}
+.channel-card.active{
+  border:1px solid var(--gold);
+  background:#263247;
+}
+.channel-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.channel-logo{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border-radius:9px;
+  background:linear-gradient(135deg,#123c70,#167ce5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:900;
+  color:white;
+}
+.channel-card.active .channel-logo{
+  background:linear-gradient(135deg,#f5c542,#d99200);
+  color:#101827;
+}
+.channel-name{
+  font-size:13px;
+  font-weight:bold;
+}
+.channel-sub{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:4px;
+}
+.channel-status{
+  margin-left:auto;
+  font-size:10px;
+  color:var(--green);
+  font-weight:bold;
+}
+.empty{
+  padding:25px 15px;
+  text-align:center;
+  color:var(--muted);
+  line-height:1.6;
+}
+.footer{
+  text-align:center;
+  padding:28px 15px;
+  color:#64748b;
+  font-size:12px;
+}
+.loading{
+  padding:20px;
+  text-align:center;
+  color:var(--muted);
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{margin-top:5px}
+  .channel-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:none;
+  }
+}
+@media(max-width:500px){
+  header{height:60px;padding:0 12px}
+  .brand{font-size:19px}
+  .page{padding:12px}
+  .hero h1{font-size:21px}
+  .channel-list{grid-template-columns:1fr}
+  .controls{flex-wrap:wrap}
+  .control-btn{flex:1}
+  .match-title{font-size:18px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">MATCHBLAST TV</div>
-<button onclick="loadChannels()">↻ Refresh</button>
+  <div class="brand">MATCHBLAST <span>TV</span></div>
+  <div class="header-right">
+    <div class="live-pill"><span class="dot"></span> LIVE</div>
+  </div>
 </header>
 
-<div class="container">
-<div class="player">
-<video id="video" controls autoplay playsinline></video>
+<div class="page">
+
+  <div class="hero">
+    <h1>LIVE FOOTBALL</h1>
+    <p>Feel every match. Watch live football on MATCHBLAST TV.</p>
+  </div>
+
+  <div class="layout">
+
+    <main class="main">
+
+      <div class="player-box" id="playerBox">
+
+        <video id="video" playsinline autoplay controls></video>
+
+        <div class="player-overlay">
+          <div class="overlay-live">● LIVE</div>
+          <div class="overlay-label">MATCHBLAST TV</div>
+        </div>
+
+      </div>
+
+      <div class="controls">
+        <button class="control-btn gold" onclick="togglePlay()">▶ / ⏸ Play</button>
+        <button class="control-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <button class="control-btn" onclick="togglePiP()">▣ PiP</button>
+        <button class="control-btn" onclick="loadChannels()">↻ Refresh</button>
+      </div>
+
+      <div class="info">
+        <div class="info-top">
+          <div>
+            <div class="match-title" id="matchTitle">Select a channel</div>
+            <div class="channel-title" id="channelTitle">MATCHBLAST TV Live</div>
+          </div>
+        </div>
+        <div class="connection" id="connection">
+          Connecting to channels...
+        </div>
+      </div>
+
+    </main>
+
+    <aside class="sidebar">
+
+      <div class="side-head">
+        <h2>📺 TV CHANNELS</h2>
+        <div class="count" id="channelCount">0 channels</div>
+      </div>
+
+      <div id="channels" class="channel-list">
+        <div class="loading">Loading channels...</div>
+      </div>
+
+    </aside>
+
+  </div>
+
 </div>
 
-<div id="status" class="status">Loading channels...</div>
-<div id="channels" class="channels"></div>
+<div class="footer">
+  MATCHBLAST TV · FEEL EVERY MATCH
 </div>
 
 <script>
 const video=document.getElementById("video");
-const statusBox=document.getElementById("status");
 const channelsBox=document.getElementById("channels");
+const connection=document.getElementById("connection");
+const matchTitle=document.getElementById("matchTitle");
+const channelTitle=document.getElementById("channelTitle");
+const channelCount=document.getElementById("channelCount");
+
 let hls=null;
 let channels=[];
+let currentChannel=null;
+let retryCount=0;
+let retryTimer=null;
+
+function setStatus(text,type=""){
+  connection.textContent=text;
+  connection.className="connection "+type;
+}
+
+function escapeHTML(value){
+  return String(value||"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
 
 async function loadChannels(){
-statusBox.textContent="Connecting to MATCHBLAST TV...";
-channelsBox.innerHTML="";
+  channelsBox.innerHTML='<div class="loading">Loading channels...</div>';
+  setStatus("Connecting to MATCHBLAST TV...");
 
-try{
-const response=await fetch("/api/channels",{cache:"no-store"});
+  try{
+    const response=await fetch("/api/channels",{cache:"no-store"});
 
-if(!response.ok){
-throw new Error("API Error: "+response.status);
+    if(!response.ok){
+      throw new Error("Server error "+response.status);
+    }
+
+    const data=await response.json();
+
+    if(!Array.isArray(data)){
+      throw new Error("Invalid channel list");
+    }
+
+    channels=data.filter(c=>c.enabled&&c.url);
+    channelCount.textContent=channels.length+" channels";
+
+    if(!channels.length){
+      channelsBox.innerHTML=
+        '<div class="empty">No live channels are available right now.<br>Please check back later.</div>';
+      matchTitle.textContent="No live channels";
+      channelTitle.textContent="MATCHBLAST TV";
+      setStatus("No active streams configured.");
+      return;
+    }
+
+    renderChannels();
+
+    if(currentChannel){
+      const updated=channels.find(c=>c.id===currentChannel.id);
+      if(updated){
+        playChannel(updated,false);
+        return;
+      }
+    }
+
+    playChannel(channels[0]);
+
+  }catch(error){
+    channelsBox.innerHTML=
+      '<div class="empty">Unable to load channels.<br>'+escapeHTML(error.message)+'</div>';
+    setStatus("Channel connection failed.","error");
+  }
 }
 
-channels=await response.json();
+function renderChannels(){
+  channelsBox.innerHTML="";
 
-if(!Array.isArray(channels)){
-throw new Error("Invalid channel data");
+  channels.forEach((channel,index)=>{
+    const card=document.createElement("button");
+    card.className="channel-card";
+    card.type="button";
+
+    card.innerHTML=`
+      <div class="channel-row">
+        <div class="channel-logo">${index+1}</div>
+        <div>
+          <div class="channel-name">${escapeHTML(channel.name)}</div>
+          <div class="channel-sub">${escapeHTML(channel.title||"Live Football")}</div>
+        </div>
+        <div class="channel-status">LIVE</div>
+      </div>
+    `;
+
+    card.onclick=()=>playChannel(channel);
+    card.dataset.channelId=channel.id;
+    channelsBox.appendChild(card);
+  });
+
+  updateActiveCard();
 }
 
-const active=channels.filter(c=>c.enabled&&c.url);
-
-if(active.length===0){
-statusBox.textContent="No channels are currently broadcasting. Please check back later.";
-return;
+function updateActiveCard(){
+  document.querySelectorAll(".channel-card").forEach(card=>{
+    card.classList.toggle(
+      "active",
+      currentChannel&&card.dataset.channelId==currentChannel.id
+    );
+  });
 }
 
-statusBox.textContent=active.length+" channels available";
+function clearPlayer(){
+  if(retryTimer){
+    clearTimeout(retryTimer);
+    retryTimer=null;
+  }
 
-active.forEach((channel,index)=>{
-const card=document.createElement("div");
-card.className="channel";
-card.innerHTML="<strong>"+escapeHTML(channel.name)+"</strong>"+escapeHTML(channel.title||"Live Football");
-card.onclick=()=>playChannel(channel,card);
-channelsBox.appendChild(card);
+  if(hls){
+    hls.destroy();
+    hls=null;
+  }
 
-if(index===0){
-playChannel(channel,card);
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
 }
+
+function playChannel(channel,resetRetries=true){
+  if(!channel||!channel.url)return;
+
+  currentChannel=channel;
+
+  if(resetRetries)retryCount=0;
+
+  clearPlayer();
+  updateActiveCard();
+
+  matchTitle.textContent=channel.title||"Live Football";
+  channelTitle.textContent=channel.name||"MATCHBLAST TV";
+
+  setStatus("Connecting to "+channel.name+"...");
+
+  const url=channel.url.trim();
+
+  if(url.includes(".m3u8")&&window.Hls&&Hls.isSupported()){
+    hls=new Hls({
+      enableWorker:true,
+      lowLatencyMode:true,
+      maxBufferLength:20
+    });
+
+    hls.loadSource(url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+      video.play().catch(()=>{
+        setStatus("Stream ready. Tap Play to start.","online");
+      });
+    });
+
+    hls.on(Hls.Events.ERROR,(event,data)=>{
+      if(!data.fatal)return;
+
+      if(retryCount<3){
+        retryCount++;
+        setStatus("Connection lost. Reconnecting ("+retryCount+"/3)...","error");
+
+        retryTimer=setTimeout(()=>{
+          if(hls){
+            if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
+              hls.startLoad();
+            }else{
+              hls.recoverMediaError();
+            }
+          }
+        },2000);
+      }else{
+        setStatus("Stream unavailable. Try another channel.","error");
+      }
+    });
+
+  }else{
+    video.src=url;
+
+    video.onloadeddata=()=>{
+      video.play().catch(()=>{
+        setStatus("Stream ready. Tap Play to start.","online");
+      });
+    };
+
+    video.onerror=()=>{
+      setStatus("Stream failed. Try another channel.","error");
+    };
+  }
+}
+
+video.addEventListener("playing",()=>{
+  setStatus("LIVE NOW · "+(currentChannel?.name||""),"online");
 });
 
-}catch(error){
-statusBox.textContent="Unable to load channels: "+error.message;
-}
-}
-
-function escapeHTML(text){
-return String(text||"").replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[char]));
-}
-
-function playChannel(channel,card){
-document.querySelectorAll(".channel").forEach(c=>c.classList.remove("active"));
-if(card)card.classList.add("active");
-
-if(hls){
-hls.destroy();
-hls=null;
-}
-
-video.pause();
-video.src="";
-video.load();
-
-statusBox.textContent="Connecting to "+channel.name+"...";
-
-if(!channel.url){
-statusBox.textContent="This channel has no stream configured.";
-return;
-}
-
-if(channel.url.includes(".m3u8")){
-if(Hls.isSupported()){
-hls=new Hls();
-hls.loadSource(channel.url);
-hls.attachMedia(video);
-
-hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-video.play().catch(()=>{});
-statusBox.textContent="LIVE NOW: "+channel.name;
+video.addEventListener("waiting",()=>{
+  setStatus("Buffering stream...");
 });
 
-hls.on(Hls.Events.ERROR,(event,data)=>{
-if(data.fatal){
-statusBox.textContent="Stream connection failed. Try another channel.";
-hls.destroy();
-hls=null;
-}
+video.addEventListener("stalled",()=>{
+  setStatus("Stream interrupted. Waiting...");
 });
-}else if(video.canPlayType("application/vnd.apple.mpegurl")){
-video.src=channel.url;
-video.play().catch(()=>{});
-statusBox.textContent="LIVE NOW: "+channel.name;
-}else{
-statusBox.textContent="Your browser does not support this stream.";
+
+video.addEventListener("ended",()=>{
+  setStatus("Stream ended.","error");
+});
+
+function togglePlay(){
+  if(video.paused){
+    video.play().catch(()=>setStatus("Tap the video to start playback."));
+  }else{
+    video.pause();
+  }
 }
-}else{
-video.src=channel.url;
-video.play().catch(()=>{});
-statusBox.textContent="LIVE NOW: "+channel.name;
+
+async function toggleFullscreen(){
+  const box=document.getElementById("playerBox");
+
+  try{
+    if(document.fullscreenElement){
+      await document.exitFullscreen();
+    }else if(box.requestFullscreen){
+      await box.requestFullscreen();
+    }else if(video.webkitEnterFullscreen){
+      video.webkitEnterFullscreen();
+    }
+  }catch(error){
+    setStatus("Fullscreen unavailable on this device.");
+  }
 }
+
+async function togglePiP(){
+  try{
+    if(!document.pictureInPictureEnabled){
+      setStatus("Picture-in-picture is not supported.");
+      return;
+    }
+
+    if(document.pictureInPictureElement){
+      await document.exitPictureInPicture();
+    }else{
+      await video.requestPictureInPicture();
+    }
+  }catch(error){
+    setStatus("Picture-in-picture unavailable.");
+  }
 }
 
 loadChannels();
 </script>
+
 </body>
 </html>
