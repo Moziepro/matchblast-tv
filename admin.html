@@ -176,6 +176,7 @@ label{
 </div>
 
 <script>
+
 let adminPassword = "";
 let channelData = [];
 
@@ -193,13 +194,15 @@ const defaults = [
 ];
 
 async function login(){
-  const pass = document.getElementById("password").value.trim();
+  const pass = document.getElementById("password").value;
   const msg = document.getElementById("loginMessage");
 
   if(!pass){
     showMessage(msg,"Please enter your password.","error");
     return;
   }
+
+  showMessage(msg,"Checking password...","success");
 
   try{
     const auth = await fetch("/api/channels",{
@@ -210,8 +213,10 @@ async function login(){
       }
     });
 
+    const authData = await auth.json();
+
     if(!auth.ok){
-      throw new Error("Incorrect admin password.");
+      throw new Error(authData.error || "Login failed.");
     }
 
     const response = await fetch("/api/channels",{
@@ -219,7 +224,7 @@ async function login(){
     });
 
     if(!response.ok){
-      throw new Error("Unable to load channels.");
+      throw new Error("Could not load channel data.");
     }
 
     const data = await response.json();
@@ -240,40 +245,10 @@ async function login(){
     adminPassword="";
     showMessage(msg,error.message,"error");
   }
-    }
-
-  adminPassword = pass;
-
-  try{
-    const response = await fetch("/api/channels",{
-      cache:"no-store"
-    });
-
-    if(!response.ok){
-      throw new Error("Channel API unavailable");
-    }
-
-    const data = await response.json();
-
-    if(!Array.isArray(data)){
-      throw new Error("Invalid channel data");
-    }
-
-    channelData = data;
-
-    document.getElementById("login").style.display="none";
-    document.getElementById("dashboard").style.display="block";
-
-    renderChannels();
-
-  }catch(error){
-    adminPassword = "";
-    showMessage(msg,"Unable to load channels. Check your website deployment.","error");
-  }
 }
 
 function renderChannels(){
-  const container = document.getElementById("channels");
+  const container=document.getElementById("channels");
   container.innerHTML="";
 
   for(let i=0;i<10;i++){
@@ -291,7 +266,6 @@ function renderChannels(){
     div.innerHTML=`
       <div class="channel-head">
         <div class="channel-number">CHANNEL ${i+1}</div>
-
         <label class="toggle">
           <input type="checkbox" class="enabled" ${c.enabled?"checked":""}>
           ON
@@ -319,12 +293,10 @@ function renderChannels(){
 async function saveChannels(){
   const cards=document.querySelectorAll(".channel");
   const msg=document.getElementById("saveMessage");
-
   const updated=[];
 
   for(let i=0;i<cards.length;i++){
     const card=cards[i];
-
     const name=card.querySelector(".name").value.trim();
     const title=card.querySelector(".title").value.trim();
     const url=card.querySelector(".url").value.trim();
@@ -333,19 +305,18 @@ async function saveChannels(){
     if(url){
       try{
         const parsed=new URL(url);
-
         if(parsed.protocol!=="https:"){
           showMessage(msg,"Channel "+(i+1)+" must use HTTPS.","error");
           return;
         }
       }catch{
-        showMessage(msg,"Invalid stream URL on Channel "+(i+1),"error");
+        showMessage(msg,"Invalid URL on Channel "+(i+1),"error");
         return;
       }
     }
 
     if(enabled && !url){
-      showMessage(msg,"Channel "+(i+1)+" cannot be enabled without a stream URL.","error");
+      showMessage(msg,"Channel "+(i+1)+" needs a stream URL before enabling.","error");
       return;
     }
 
@@ -353,8 +324,8 @@ async function saveChannels(){
       id:i+1,
       name:name || "MATCHBLAST "+(i+1),
       title:title || defaults[i],
-      url:url,
-      enabled:enabled
+      url,
+      enabled
     });
   }
 
@@ -373,23 +344,26 @@ async function saveChannels(){
     const result=await response.json();
 
     if(!response.ok){
-      throw new Error(result.error || "Save failed");
+      throw new Error(result.error || "Save failed.");
     }
 
     channelData=updated;
-
-    showMessage(msg,"✅ All 10 channels saved successfully!","success");
+    showMessage(msg,"Channels saved successfully!","success");
 
   }catch(error){
-    showMessage(msg,"❌ "+error.message,"error");
+    showMessage(msg,error.message,"error");
   }
 }
 
 function logout(){
   adminPassword="";
+  channelData=[];
+
   document.getElementById("dashboard").style.display="none";
   document.getElementById("login").style.display="block";
   document.getElementById("password").value="";
+
+  document.getElementById("loginMessage").style.display="none";
 }
 
 function showMessage(element,text,type){
@@ -409,6 +383,8 @@ function escapeHTML(value){
     }[char];
   });
 }
+
+      
 </script>
 
 </body>
