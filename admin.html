@@ -29,7 +29,6 @@ header{
 }
 
 .logo span{color:#fff}
-
 .subtitle{color:#94a3b8;margin-top:6px}
 
 .container{
@@ -87,25 +86,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-size:16px;
 }
 
-.logout{
-  background:#334155;
-  color:white;
-}
-
-.danger{
-  background:#dc2626;
-  color:white;
-}
-
-.edit{
-  background:#2563eb;
-  color:white;
-}
-
-.gold{
-  background:#f5c542;
-  color:#111827;
-}
+.logout{background:#334155;color:white}
+.danger{background:#dc2626;color:white}
+.edit{background:#2563eb;color:white}
 
 .channel,.match{
   background:#0b1424;
@@ -296,7 +279,7 @@ hr{
 
     <p class="small">
       Manage football channels and individual match streams.
-      Changes are stored permanently in Cloudflare KV.
+      Changes are stored in Cloudflare KV.
     </p>
 
     <button class="logout" onclick="logout()">LOG OUT</button>
@@ -334,9 +317,7 @@ hr{
 
   <div class="card">
 
-    <div class="section-title">
-      <h2>⚽ Match Stream Manager</h2>
-    </div>
+    <h2>⚽ Match Stream Manager</h2>
 
     <p class="small">
       Add a football match and its authorized streaming URL.
@@ -352,7 +333,7 @@ hr{
 
   </div>
 
-  <!-- ADD / EDIT FORM -->
+  <!-- ADD / EDIT MATCH FORM -->
 
   <div id="matchForm" class="card">
 
@@ -399,9 +380,8 @@ hr{
     >
 
     <p class="small">
-      Supported streams may include HLS (.m3u8) and other formats
-      supported by the browser. Only use streams you are authorized
-      to broadcast.
+      Only add streams you are authorized to broadcast.
+      HLS (.m3u8) streams are supported by the website player.
     </p>
 
     <div class="actions">
@@ -456,7 +436,6 @@ const API="https://matchblast-admin.hailypro45.workers.dev";
 let adminToken=sessionStorage.getItem("mb_token")||"";
 let channelData=[];
 let matches=[];
-let matchApiAvailable=false;
 
 const defaults=[
   "Main Event",
@@ -553,6 +532,7 @@ async function login(){
 
   button.disabled=true;
   button.textContent="CHECKING...";
+
   showMessage(msg,"Connecting to secure server...","success");
 
   try{
@@ -619,7 +599,7 @@ async function initializeDashboard(){
 }
 
 /* ==========================================
-   CHANNEL MANAGER
+   LOAD CHANNELS
 ========================================== */
 
 async function loadChannels(){
@@ -638,29 +618,32 @@ async function loadChannels(){
 
   }catch(error){
 
-    container.innerHTML=`
-      <div class="card">
-        <div class="message error" style="display:block">
-          Could not load channels: ${escapeHTML(error.message)}
-        </div>
-        <button class="primary" onclick="loadChannels()">
-          RETRY
-        </button>
-      </div>
-    `;
+    container.innerHTML="";
+
+    const errorBox=document.createElement("div");
+    errorBox.className="message error";
+    errorBox.style.display="block";
+    errorBox.textContent="Could not load channels: "+error.message;
+
+    const retry=document.createElement("button");
+    retry.className="primary";
+    retry.textContent="RETRY";
+    retry.onclick=loadChannels;
+
+    container.appendChild(errorBox);
+    container.appendChild(retry);
 
   }
 
 }
 
-/* Find channel for a specific slot */
+/* ==========================================
+   FIND CHANNEL BY SLOT
+========================================== */
 
 function getChannelForSlot(slot){
 
-  return channelData.find(c=>Number(c.slot)===slot)
-      || channelData.find(c=>Number(c.id)===slot)
-      || channelData[slot-1]
-      || null;
+  return channelData.find(c=>Number(c.slot)===slot)||null;
 
 }
 
@@ -760,7 +743,7 @@ function renderChannels(){
 }
 
 /* ==========================================
-   SAVE CHANNELS - FIXED
+   SAVE ALL CHANNELS - CORRECTED
 ========================================== */
 
 async function saveChannels(){
@@ -771,7 +754,12 @@ async function saveChannels(){
 
   const updated=[];
 
-  /* Validate channel entries */
+  if(cards.length!==10){
+    showMessage(msg,"Channel list is not ready. Refresh the page and try again.","error");
+    return;
+  }
+
+  /* Validate and prepare channels */
 
   for(let i=0;i<cards.length;i++){
 
@@ -784,7 +772,7 @@ async function saveChannels(){
 
     const existing=getChannelForSlot(i+1);
 
-    /* An enabled channel must have a URL */
+    /* Do not allow enabled channels without URLs */
 
     if(enabled&&!url){
 
@@ -795,9 +783,10 @@ async function saveChannels(){
       );
 
       return;
+
     }
 
-    /* Validate HTTPS */
+    /* Validate URL */
 
     if(url){
 
@@ -806,52 +795,29 @@ async function saveChannels(){
         const parsed=new URL(url);
 
         if(parsed.protocol!=="https:"){
-
-          showMessage(
-            msg,
-            "Channel "+(i+1)+" must use HTTPS.",
-            "error"
-          );
-
+          showMessage(msg,"Channel "+(i+1)+" must use HTTPS.","error");
           return;
         }
 
       }catch{
 
-        showMessage(
-          msg,
-          "Invalid stream URL on Channel "+(i+1),
-          "error"
-        );
-
+        showMessage(msg,"Invalid URL on Channel "+(i+1)+".","error");
         return;
+
       }
 
     }
 
-    /* Empty and disabled slot */
-
-    if(!url&&!enabled){
-
-      updated.push({
-        slot:i+1,
-        existing:existing,
-        empty:true
-      });
-
-      continue;
-    }
-
-    /* Configured channel */
+    /* Empty disabled channels are not sent to POST */
 
     updated.push({
       slot:i+1,
+      existing:existing,
       name:name||"MATCHBLAST "+(i+1),
       title:title||defaults[i],
       url:url,
       enabled:enabled,
-      existing:existing,
-      empty:false
+      empty:!url&&!enabled
     });
 
   }
@@ -859,22 +825,16 @@ async function saveChannels(){
   button.disabled=true;
   button.textContent="SAVING CHANNELS...";
 
-  showMessage(
-    msg,
-    "Saving configured channels to Cloudflare...",
-    "success"
-  );
+  showMessage(msg,"Saving configured channels to Cloudflare...","success");
 
   try{
 
     let savedCount=0;
     let deletedCount=0;
 
-    for(let i=0;i<updated.length;i++){
+    for(const channel of updated){
 
-      const channel=updated[i];
-
-      /* Remove old channel if deliberately cleared */
+      /* Delete a previously saved channel if deliberately cleared */
 
       if(channel.empty){
 
@@ -892,9 +852,8 @@ async function saveChannels(){
         }
 
         continue;
-      }
 
-      /* Save channel */
+      }
 
       const payload={
         slot:channel.slot,
@@ -903,6 +862,8 @@ async function saveChannels(){
         url:channel.url,
         enabled:channel.enabled
       };
+
+      /* Update an existing channel */
 
       if(channel.existing&&channel.existing.id){
 
@@ -918,6 +879,8 @@ async function saveChannels(){
         );
 
       }else{
+
+        /* Create only channels with a URL */
 
         await api(
           "/api/channels",
@@ -940,7 +903,7 @@ async function saveChannels(){
 
     showMessage(
       msg,
-      "✅ Saved "+savedCount+" configured channel(s)."+
+      "Successfully saved "+savedCount+" configured channel(s)."+
       (deletedCount?" Removed "+deletedCount+" cleared channel(s).":""),
       "success"
     );
@@ -963,7 +926,7 @@ async function saveChannels(){
 }
 
 /* ==========================================
-   MATCH DATABASE
+   LOAD MATCHES
 ========================================== */
 
 async function loadMatches(){
@@ -978,7 +941,6 @@ async function loadMatches(){
     const data=await api("/api/matches");
 
     matches=normalizeList(data);
-    matchApiAvailable=true;
 
     apiMessage.style.display="none";
 
@@ -986,7 +948,6 @@ async function loadMatches(){
 
   }catch(error){
 
-    matchApiAvailable=false;
     matches=[];
 
     showMessage(
@@ -1091,12 +1052,7 @@ async function saveMatch(){
 
   if(!league||!home||!away){
 
-    showMessage(
-      msg,
-      "Please enter the league and both team names.",
-      "error"
-    );
-
+    showMessage(msg,"Please enter the league and both team names.","error");
     return;
 
   }
@@ -1122,12 +1078,12 @@ async function saveMatch(){
   }
 
   const match={
-    league,
-    home,
-    away,
-    date,
-    status,
-    url,
+    league:league,
+    home:home,
+    away:away,
+    date:date,
+    status:status,
+    url:url,
     enabled:!!url
   };
 
@@ -1168,7 +1124,7 @@ async function saveMatch(){
 
     showMessage(
       document.getElementById("matchesSaveMessage"),
-      "✅ Match saved successfully to Cloudflare!",
+      "Match saved successfully to Cloudflare!",
       "success"
     );
 
@@ -1219,7 +1175,9 @@ function renderMatches(){
 
     div.className="match";
 
-    const statusClass=match.status||"upcoming";
+    const statusClass=["live","upcoming","finished","completed"].includes(match.status)
+      ?match.status
+      :"upcoming";
 
     const streamStatus=match.url
       ?'<span class="match-status available">STREAM READY</span>'
@@ -1233,7 +1191,7 @@ function renderMatches(){
           ${escapeHTML(match.home)} vs ${escapeHTML(match.away)}
         </div>
 
-        <span class="match-status ${escapeHTML(statusClass)}">
+        <span class="match-status ${statusClass}">
           ${escapeHTML((match.status||"upcoming").toUpperCase())}
         </span>
 
@@ -1251,11 +1209,11 @@ function renderMatches(){
 
       <div class="actions">
 
-        <button class="edit" data-edit="${escapeHTML(match.id)}">
+        <button class="edit" data-edit>
           ✏️ EDIT
         </button>
 
-        <button class="danger" data-delete="${escapeHTML(match.id)}">
+        <button class="danger" data-delete>
           🗑 DELETE
         </button>
 
@@ -1299,11 +1257,7 @@ async function deleteMatch(id){
 
     await loadMatches();
 
-    showMessage(
-      msg,
-      "✅ Match deleted permanently.",
-      "success"
-    );
+    showMessage(msg,"Match deleted successfully.","success");
 
   }catch(error){
 
@@ -1326,7 +1280,6 @@ function logout(){
   adminToken="";
   channelData=[];
   matches=[];
-  matchApiAvailable=false;
 
   sessionStorage.removeItem("mb_token");
 
@@ -1357,7 +1310,7 @@ function showMessage(element,text,type){
 
 function escapeHTML(value){
 
-  return String(value||"").replace(/[&<>"']/g,function(char){
+  return String(value??"").replace(/[&<>"']/g,function(char){
 
     return{
       "&":"&amp;",
@@ -1372,1298 +1325,7 @@ function escapeHTML(value){
 }
 
 /* ==========================================
-   AUTO LOGIN IF TOKEN EXISTS
-========================================== */
-
-window.addEventListener("DOMContentLoaded",async()=>{
-
-  if(!adminToken)return;
-
-  try{
-
-    await initializeDashboard();
-
-  }catch(error){
-
-    adminToken="";
-    sessionStorage.removeItem("mb_token");
-
-    document.getElementById("dashboard").style.display="none";
-    document.getElementById("login").style.display="block";
-
-  }
-
-});
-
-</script>
-
-</body>
-</html>
-  margin:auto;
-  padding:18px;
-}
-
-.card{
-  background:#111c30;
-  border:1px solid #24344e;
-  border-radius:15px;
-  padding:18px;
-  margin-bottom:16px;
-}
-
-input,select{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border-radius:9px;
-  border:1px solid #34445e;
-  background:#080d19;
-  color:white;
-  font-size:15px;
-}
-
-input:focus,select:focus{
-  outline:2px solid #0284c7;
-  border-color:#38bdf8;
-}
-
-button{
-  border:0;
-  border-radius:9px;
-  padding:13px 16px;
-  font-weight:bold;
-  cursor:pointer;
-  transition:.2s;
-}
-
-button:hover{opacity:.85}
-button:disabled{opacity:.5;cursor:not-allowed}
-
-.primary{
-  background:#0284c7;
-  color:white;
-  width:100%;
-}
-
-.save{
-  background:#16a34a;
-  color:white;
-  width:100%;
-  font-size:16px;
-}
-
-.logout{
-  background:#334155;
-  color:white;
-}
-
-.danger{
-  background:#dc2626;
-  color:white;
-}
-
-.edit{
-  background:#2563eb;
-  color:white;
-}
-
-.gold{
-  background:#f5c542;
-  color:#111827;
-}
-
-.channel,.match{
-  background:#0b1424;
-  border:1px solid #26364e;
-  border-radius:12px;
-  padding:15px;
-  margin-bottom:14px;
-}
-
-.channel-head,.match-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-}
-
-.channel-number{
-  font-size:18px;
-  font-weight:bold;
-  color:#38bdf8;
-}
-
-.match-name{
-  color:#f5c542;
-  font-size:16px;
-  font-weight:bold;
-}
-
-.toggle{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  color:#4ade80;
-  font-weight:bold;
-}
-
-.toggle input{
-  width:22px;
-  height:22px;
-  margin:0;
-  accent-color:#16a34a;
-}
-
-label{
-  display:block;
-  color:#94a3b8;
-  font-size:13px;
-  margin-top:12px;
-}
-
-.message{
-  padding:12px;
-  margin:12px 0;
-  border-radius:8px;
-  display:none;
-  line-height:1.5;
-  word-break:break-word;
-}
-
-.success{background:#064e3b;color:#a7f3d0}
-.error{background:#7f1d1d;color:#fecaca}
-.warning{background:#78350f;color:#fde68a}
-
-.small{
-  color:#94a3b8;
-  font-size:13px;
-  line-height:1.6;
-}
-
-.actions{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
-.actions button{flex:1}
-
-.section-title{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-
-.match-status{
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:bold;
-  background:#334155;
-  color:white;
-}
-
-.match-status.live{background:#b91c1c}
-.match-status.upcoming{background:#1d4ed8}
-.match-status.finished{background:#475569}
-.match-status.completed{background:#475569}
-.match-status.available{background:#166534}
-.match-status.no-stream{background:#92400e}
-
-hr{
-  border:0;
-  border-top:1px solid #24344e;
-  margin:18px 0;
-}
-
-#dashboard{display:none}
-#matchForm{display:none}
-
-.empty{
-  text-align:center;
-  color:#94a3b8;
-  padding:25px;
-}
-
-.loading{
-  text-align:center;
-  padding:20px;
-  color:#38bdf8;
-}
-
-.badge{
-  display:inline-block;
-  padding:5px 10px;
-  border-radius:20px;
-  background:#164e63;
-  color:#67e8f9;
-  font-size:12px;
-  font-weight:bold;
-}
-
-@media(max-width:500px){
-  .container{padding:12px}
-  .card{padding:14px}
-  .actions button{width:100%;flex-basis:100%}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <div class="logo">MATCHBLAST <span>TV</span></div>
-  <div class="subtitle">Private Football Control Room</div>
-</header>
-
-<div class="container">
-
-<!-- LOGIN -->
-
-<div id="login" class="card">
-
-  <h2>🔐 Admin Login</h2>
-
-  <p class="small">
-    Enter your channel administrator password.
-  </p>
-
-  <input
-    type="password"
-    id="password"
-    placeholder="Admin password"
-    autocomplete="current-password"
-  >
-
-  <button class="primary" id="loginButton" onclick="login()">
-    LOGIN
-  </button>
-
-  <div id="loginMessage" class="message"></div>
-
-</div>
-
-<!-- DASHBOARD -->
-
-<div id="dashboard">
-
-  <div class="card">
-
-    <div class="section-title">
-      <h2>⚙️ Control Room</h2>
-      <span class="badge">CONNECTED</span>
-    </div>
-
-    <p class="small">
-      Manage football channels and individual match streams.
-      Changes are stored permanently in Cloudflare KV.
-    </p>
-
-    <button class="logout" onclick="logout()">LOG OUT</button>
-
-  </div>
-
-  <!-- CHANNEL MANAGER -->
-
-  <div class="card">
-
-    <h2>📺 Channel Manager</h2>
-
-    <p class="small">
-      Manage your 10 football channels. Add stream links,
-      programme titles and enable channels.
-    </p>
-
-  </div>
-
-  <div id="channels">
-    <div class="loading">Loading channels...</div>
-  </div>
-
-  <div class="card">
-
-    <button class="save" id="saveChannelsButton" onclick="saveChannels()">
-      💾 SAVE ALL CHANNELS
-    </button>
-
-    <div id="saveMessage" class="message"></div>
-
-  </div>
-
-  <!-- MATCH STREAM MANAGER -->
-
-  <div class="card">
-
-    <div class="section-title">
-      <h2>⚽ Match Stream Manager</h2>
-    </div>
-
-    <p class="small">
-      Add a football match and its authorized streaming URL.
-      The match can then be connected to the Watch Live button
-      on the public website.
-    </p>
-
-    <button class="primary" onclick="openMatchForm()">
-      ➕ ADD NEW MATCH
-    </button>
-
-    <div id="matchApiMessage" class="message warning"></div>
-
-  </div>
-
-  <!-- ADD / EDIT FORM -->
-
-  <div id="matchForm" class="card">
-
-    <h2 id="formTitle">➕ Add Match</h2>
-
-    <input type="hidden" id="matchId">
-
-    <label>Competition / League</label>
-    <input
-      id="matchLeague"
-      placeholder="Premier League, Champions League..."
-      maxlength="100"
-    >
-
-    <label>Home Team</label>
-    <input
-      id="matchHome"
-      placeholder="Home team"
-      maxlength="100"
-    >
-
-    <label>Away Team</label>
-    <input
-      id="matchAway"
-      placeholder="Away team"
-      maxlength="100"
-    >
-
-    <label>Match Date & Time</label>
-    <input type="datetime-local" id="matchDate">
-
-    <label>Match Status</label>
-    <select id="matchStatus">
-      <option value="upcoming">Upcoming</option>
-      <option value="live">Live</option>
-      <option value="finished">Finished</option>
-    </select>
-
-    <label>Stream URL (HTTPS)</label>
-    <input
-      type="url"
-      id="matchUrl"
-      placeholder="https://example.com/stream.m3u8"
-    >
-
-    <p class="small">
-      Supported streams may include HLS (.m3u8) and other formats
-      supported by the browser. Only use streams you are authorized
-      to broadcast.
-    </p>
-
-    <div class="actions">
-
-      <button class="save" id="saveMatchButton" onclick="saveMatch()">
-        💾 SAVE MATCH
-      </button>
-
-      <button class="logout" onclick="cancelMatchForm()">
-        CANCEL
-      </button>
-
-    </div>
-
-    <div id="matchFormMessage" class="message"></div>
-
-  </div>
-
-  <!-- SAVED MATCHES -->
-
-  <div class="card">
-
-    <h2>📋 Saved Matches</h2>
-
-    <div id="matches">
-      <div class="loading">Loading matches...</div>
-    </div>
-
-    <hr>
-
-    <button class="save" onclick="loadMatches()">
-      🔄 REFRESH MATCH DATABASE
-    </button>
-
-    <div id="matchesSaveMessage" class="message"></div>
-
-  </div>
-
-</div>
-
-</div>
-
-<script>
-
-/* ==========================================
-   MATCHBLAST TV ADMIN
-   CLOUDFLARE WORKER BACKEND
-========================================== */
-
-const API="https://matchblast-admin.hailypro45.workers.dev";
-
-let adminToken=sessionStorage.getItem("mb_token")||"";
-let channelData=[];
-let matches=[];
-let matchApiAvailable=false;
-
-const defaults=[
-  "Main Event",
-  "Premier League",
-  "Champions League",
-  "La Liga",
-  "Serie A",
-  "Bundesliga",
-  "African Football",
-  "Uganda Football",
-  "Other Matches",
-  "Special Events"
-];
-
-/* ==========================================
-   API HELPER
-========================================== */
-
-async function api(path,options={}){
-
-  const headers={
-    ...(options.headers||{})
-  };
-
-  if(adminToken){
-    headers["Authorization"]="Bearer "+adminToken;
-  }
-
-  const response=await fetch(API+path,{
-    ...options,
-    headers,
-    cache:"no-store"
-  });
-
-  let result={};
-
-  try{
-    result=await response.json();
-  }catch{
-    result={};
-  }
-
-  if(!response.ok){
-
-    if(response.status===401||response.status===403){
-      adminToken="";
-      sessionStorage.removeItem("mb_token");
-    }
-
-    throw new Error(
-      result.error||
-      result.message||
-      "Server error ("+response.status+")"
-    );
-
-  }
-
-  return result;
-
-}
-
-/* ==========================================
-   NORMALIZE API LIST
-========================================== */
-
-function normalizeList(data){
-
-  if(Array.isArray(data))return data;
-
-  if(data&&Array.isArray(data.channels))return data.channels;
-
-  if(data&&Array.isArray(data.matches))return data.matches;
-
-  if(data&&Array.isArray(data.data))return data.data;
-
-  return [];
-
-}
-
-/* ==========================================
-   LOGIN
-========================================== */
-
-async function login(){
-
-  const pass=document.getElementById("password").value.trim();
-  const msg=document.getElementById("loginMessage");
-  const button=document.getElementById("loginButton");
-
-  if(!pass){
-    showMessage(msg,"Please enter your password.","error");
-    return;
-  }
-
-  button.disabled=true;
-  button.textContent="CHECKING...";
-  showMessage(msg,"Connecting to secure server...","success");
-
-  try{
-
-    const response=await fetch(API+"/api/login",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({password:pass})
-    });
-
-    let data={};
-
-    try{
-      data=await response.json();
-    }catch{}
-
-    if(!response.ok){
-      throw new Error(data.error||"Incorrect password.");
-    }
-
-    const token=data.token||data.access_token;
-
-    if(!token){
-      throw new Error("Server did not return an authentication token.");
-    }
-
-    adminToken=token;
-    sessionStorage.setItem("mb_token",token);
-
-    await initializeDashboard();
-
-    showMessage(msg,"Login successful.","success");
-
-  }catch(error){
-
-    adminToken="";
-    sessionStorage.removeItem("mb_token");
-
-    showMessage(msg,error.message,"error");
-
-  }finally{
-
-    button.disabled=false;
-    button.textContent="LOGIN";
-
-  }
-
-}
-
-/* ==========================================
-   INITIALIZE DASHBOARD
-========================================== */
-
-async function initializeDashboard(){
-
-  document.getElementById("login").style.display="none";
-  document.getElementById("dashboard").style.display="block";
-
-  await loadChannels();
-  await loadMatches();
-
-}
-
-/* ==========================================
-   CHANNEL MANAGER
-========================================== */
-
-async function loadChannels(){
-
-  const container=document.getElementById("channels");
-
-  container.innerHTML='<div class="loading">Loading channels...</div>';
-
-  try{
-
-    const data=await api("/api/channels");
-
-    channelData=normalizeList(data);
-
-    renderChannels();
-
-  }catch(error){
-
-    container.innerHTML=`
-      <div class="card">
-        <div class="message error" style="display:block">
-          Could not load channels: ${escapeHTML(error.message)}
-        </div>
-        <button class="primary" onclick="loadChannels()">
-          RETRY
-        </button>
-      </div>
-    `;
-
-  }
-
-}
-
-/* Find channel for a specific slot */
-
-function getChannelForSlot(slot){
-
-  return channelData.find(c=>Number(c.slot)===slot)
-      || channelData.find(c=>Number(c.id)===slot)
-      || channelData[slot-1]
-      || null;
-
-}
-
-/* ==========================================
-   RENDER CHANNELS
-========================================== */
-
-function renderChannels(){
-
-  const container=document.getElementById("channels");
-
-  container.innerHTML="";
-
-  for(let i=0;i<10;i++){
-
-    const slot=i+1;
-    const c=getChannelForSlot(slot)||{
-      id:slot,
-      slot:slot,
-      name:"MATCHBLAST "+slot,
-      title:defaults[i],
-      url:"",
-      enabled:false
-    };
-
-    const div=document.createElement("div");
-
-    div.className="channel";
-
-    div.innerHTML=`
-
-      <div class="channel-head">
-
-        <div class="channel-number">
-          CHANNEL ${slot}
-        </div>
-
-        <label class="toggle">
-
-          <input
-            type="checkbox"
-            class="enabled"
-            ${c.enabled?"checked":""}
-          >
-
-          ON
-
-        </label>
-
-      </div>
-
-      <label>Channel Name</label>
-
-      <input
-        class="name"
-        maxlength="60"
-        value="${escapeHTML(c.name)}"
-      >
-
-      <label>Match / Programme Title</label>
-
-      <input
-        class="title"
-        maxlength="100"
-        value="${escapeHTML(c.title)}"
-      >
-
-      <label>Authorized Stream URL (HTTPS)</label>
-
-      <input
-        class="url"
-        type="url"
-        placeholder="https://example.com/live.m3u8"
-        value="${escapeHTML(c.url)}"
-      >
-
-      <div class="small channelInfo">
-        ${c.url?"Stream URL configured":"No stream configured yet"}
-      </div>
-
-    `;
-
-    const urlInput=div.querySelector(".url");
-    const info=div.querySelector(".channelInfo");
-
-    urlInput.addEventListener("input",()=>{
-      info.textContent=urlInput.value.trim()
-        ?"Stream URL entered"
-        :"No stream configured yet";
-    });
-
-    container.appendChild(div);
-
-  }
-
-}
-
-/* ==========================================
-   SAVE CHANNELS
-========================================== */
-
-async function saveChannels(){
-
-  const cards=document.querySelectorAll(".channel");
-  const msg=document.getElementById("saveMessage");
-  const button=document.getElementById("saveChannelsButton");
-
-  const updated=[];
-
-  /* Validate all channels first */
-
-  for(let i=0;i<cards.length;i++){
-
-    const card=cards[i];
-
-    const name=card.querySelector(".name").value.trim();
-    const title=card.querySelector(".title").value.trim();
-    const url=card.querySelector(".url").value.trim();
-    const enabled=card.querySelector(".enabled").checked;
-
-    if(url){
-
-      try{
-
-        const parsed=new URL(url);
-
-        if(parsed.protocol!=="https:"){
-          showMessage(msg,"Channel "+(i+1)+" must use HTTPS.","error");
-          return;
-        }
-
-      }catch{
-
-        showMessage(msg,"Invalid URL on Channel "+(i+1),"error");
-        return;
-
-      }
-
-    }
-
-    if(enabled&&!url){
-
-      showMessage(
-        msg,
-        "Channel "+(i+1)+" needs a stream URL before enabling.",
-        "error"
-      );
-
-      return;
-
-    }
-
-    updated.push({
-      slot:i+1,
-      name:name||"MATCHBLAST "+(i+1),
-      title:title||defaults[i],
-      url,
-      enabled
-    });
-
-  }
-
-  button.disabled=true;
-  button.textContent="SAVING CHANNELS...";
-
-  showMessage(msg,"Saving channels to Cloudflare...","success");
-
-  try{
-
-    for(let i=0;i<updated.length;i++){
-
-      const channel=updated[i];
-
-      const existing=getChannelForSlot(channel.slot);
-
-      if(existing&&existing.id){
-
-        await api("/api/channels/"+encodeURIComponent(existing.id),{
-          method:"PUT",
-          headers:{
-            "Content-Type":"application/json"
-          },
-          body:JSON.stringify(channel)
-        });
-
-      }else{
-
-        await api("/api/channels",{
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json"
-          },
-          body:JSON.stringify(channel)
-        });
-
-      }
-
-    }
-
-    await loadChannels();
-
-    showMessage(
-      msg,
-      "✅ All 10 channels saved successfully!",
-      "success"
-    );
-
-  }catch(error){
-
-    showMessage(
-      msg,
-      "Channel saving failed: "+error.message,
-      "error"
-    );
-
-  }finally{
-
-    button.disabled=false;
-    button.textContent="💾 SAVE ALL CHANNELS";
-
-  }
-
-}
-
-/* ==========================================
-   MATCH DATABASE
-========================================== */
-
-async function loadMatches(){
-
-  const box=document.getElementById("matches");
-  const apiMessage=document.getElementById("matchApiMessage");
-
-  box.innerHTML='<div class="loading">Loading matches...</div>';
-
-  try{
-
-    const data=await api("/api/matches");
-
-    matches=normalizeList(data);
-    matchApiAvailable=true;
-
-    apiMessage.style.display="none";
-
-    renderMatches();
-
-  }catch(error){
-
-    matchApiAvailable=false;
-    matches=[];
-
-    showMessage(
-      apiMessage,
-      "Match database connection unavailable: "+error.message,
-      "warning"
-    );
-
-    renderMatches();
-
-  }
-
-}
-
-/* ==========================================
-   MATCH FORM
-========================================== */
-
-function openMatchForm(){
-
-  resetMatchForm();
-
-  document.getElementById("matchForm").style.display="block";
-
-  document.getElementById("matchForm").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-
-}
-
-function cancelMatchForm(){
-
-  document.getElementById("matchForm").style.display="none";
-
-  resetMatchForm();
-
-}
-
-function resetMatchForm(){
-
-  document.getElementById("formTitle").textContent="➕ Add Match";
-
-  document.getElementById("matchId").value="";
-  document.getElementById("matchLeague").value="";
-  document.getElementById("matchHome").value="";
-  document.getElementById("matchAway").value="";
-  document.getElementById("matchDate").value="";
-  document.getElementById("matchStatus").value="upcoming";
-  document.getElementById("matchUrl").value="";
-
-  document.getElementById("matchFormMessage").style.display="none";
-
-}
-
-/* ==========================================
-   EDIT MATCH
-========================================== */
-
-function editMatch(id){
-
-  const match=matches.find(m=>String(m.id)===String(id));
-
-  if(!match)return;
-
-  document.getElementById("formTitle").textContent="✏️ Edit Match";
-
-  document.getElementById("matchId").value=match.id;
-  document.getElementById("matchLeague").value=match.league||"";
-  document.getElementById("matchHome").value=match.home||"";
-  document.getElementById("matchAway").value=match.away||"";
-  document.getElementById("matchDate").value=match.date||"";
-  document.getElementById("matchStatus").value=match.status||"upcoming";
-  document.getElementById("matchUrl").value=match.url||"";
-
-  document.getElementById("matchForm").style.display="block";
-
-  document.getElementById("matchForm").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-
-}
-
-/* ==========================================
-   SAVE MATCH DIRECTLY TO CLOUDFLARE
-========================================== */
-
-async function saveMatch(){
-
-  const msg=document.getElementById("matchFormMessage");
-  const button=document.getElementById("saveMatchButton");
-
-  const id=document.getElementById("matchId").value;
-
-  const league=document.getElementById("matchLeague").value.trim();
-  const home=document.getElementById("matchHome").value.trim();
-  const away=document.getElementById("matchAway").value.trim();
-  const date=document.getElementById("matchDate").value;
-  const status=document.getElementById("matchStatus").value;
-  const url=document.getElementById("matchUrl").value.trim();
-
-  if(!league||!home||!away){
-
-    showMessage(
-      msg,
-      "Please enter the league and both team names.",
-      "error"
-    );
-
-    return;
-
-  }
-
-  if(url){
-
-    try{
-
-      const parsed=new URL(url);
-
-      if(parsed.protocol!=="https:"){
-        showMessage(msg,"Stream URL must use HTTPS.","error");
-        return;
-      }
-
-    }catch{
-
-      showMessage(msg,"Please enter a valid stream URL.","error");
-      return;
-
-    }
-
-  }
-
-  const match={
-
-    league,
-    home,
-    away,
-    date,
-    status,
-    url
-
-  };
-
-  button.disabled=true;
-  button.textContent="SAVING...";
-
-  showMessage(msg,"Saving match to Cloudflare...","success");
-
-  try{
-
-    let result;
-
-    if(id){
-
-      result=await api("/api/matches/"+encodeURIComponent(id),{
-        method:"PUT",
-        headers:{
-          "Content-Type":"application/json"
-        },
-        body:JSON.stringify(match)
-      });
-
-    }else{
-
-      result=await api("/api/matches",{
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json"
-        },
-        body:JSON.stringify(match)
-      });
-
-    }
-
-    await loadMatches();
-
-    document.getElementById("matchForm").style.display="none";
-
-    resetMatchForm();
-
-    showMessage(
-      document.getElementById("matchesSaveMessage"),
-      "✅ Match saved permanently to Cloudflare!",
-      "success"
-    );
-
-  }catch(error){
-
-    showMessage(
-      msg,
-      "Could not save match: "+error.message,
-      "error"
-    );
-
-  }finally{
-
-    button.disabled=false;
-    button.textContent="💾 SAVE MATCH";
-
-  }
-
-}
-
-/* ==========================================
-   RENDER MATCHES
-========================================== */
-
-function renderMatches(){
-
-  const box=document.getElementById("matches");
-
-  if(!matches.length){
-
-    box.innerHTML=`
-      <div class="empty">
-        No matches have been added yet.
-        <br>
-        Tap ADD NEW MATCH to create one.
-      </div>
-    `;
-
-    return;
-
-  }
-
-  box.innerHTML="";
-
-  matches.forEach(match=>{
-
-    const div=document.createElement("div");
-
-    div.className="match";
-
-    const statusClass=match.status||"upcoming";
-
-    const streamStatus=match.url
-      ?'<span class="match-status available">STREAM READY</span>'
-      :'<span class="match-status no-stream">NO STREAM</span>';
-
-    div.innerHTML=`
-
-      <div class="match-head">
-
-        <div class="match-name">
-          ${escapeHTML(match.home)} vs ${escapeHTML(match.away)}
-        </div>
-
-        <span class="match-status ${escapeHTML(statusClass)}">
-          ${escapeHTML((match.status||"upcoming").toUpperCase())}
-        </span>
-
-      </div>
-
-      <p class="small">
-        🏆 ${escapeHTML(match.league||"Football")}
-      </p>
-
-      <p class="small">
-        📅 ${escapeHTML(match.date||"Date not set")}
-      </p>
-
-      ${streamStatus}
-
-      <div class="actions">
-
-        <button class="edit" data-edit="${escapeHTML(match.id)}">
-          ✏️ EDIT
-        </button>
-
-        <button class="danger" data-delete="${escapeHTML(match.id)}">
-          🗑 DELETE
-        </button>
-
-      </div>
-
-    `;
-
-    div.querySelector("[data-edit]").onclick=()=>{
-      editMatch(match.id);
-    };
-
-    div.querySelector("[data-delete]").onclick=()=>{
-      deleteMatch(match.id);
-    };
-
-    box.appendChild(div);
-
-  });
-
-}
-
-/* ==========================================
-   DELETE MATCH FROM CLOUDFLARE
-========================================== */
-
-async function deleteMatch(id){
-
-  if(!confirm("Permanently delete this match?")){
-    return;
-  }
-
-  const msg=document.getElementById("matchesSaveMessage");
-
-  showMessage(msg,"Deleting match...","warning");
-
-  try{
-
-    await api("/api/matches/"+encodeURIComponent(id),{
-      method:"DELETE"
-    });
-
-    await loadMatches();
-
-    showMessage(
-      msg,
-      "✅ Match deleted permanently.",
-      "success"
-    );
-
-  }catch(error){
-
-    showMessage(
-      msg,
-      "Could not delete match: "+error.message,
-      "error"
-    );
-
-  }
-
-}
-
-/* ==========================================
-   LOGOUT
-========================================== */
-
-function logout(){
-
-  adminToken="";
-  channelData=[];
-  matches=[];
-  matchApiAvailable=false;
-
-  sessionStorage.removeItem("mb_token");
-
-  document.getElementById("dashboard").style.display="none";
-  document.getElementById("login").style.display="block";
-  document.getElementById("password").value="";
-
-  document.getElementById("loginMessage").style.display="none";
-  document.getElementById("saveMessage").style.display="none";
-  document.getElementById("matchesSaveMessage").style.display="none";
-  document.getElementById("matchApiMessage").style.display="none";
-
-  cancelMatchForm();
-
-}
-
-/* ==========================================
-   UTILITIES
-========================================== */
-
-function showMessage(element,text,type){
-
-  element.textContent=text;
-  element.className="message "+type;
-  element.style.display="block";
-
-}
-
-function escapeHTML(value){
-
-  return String(value||"").replace(/[&<>"']/g,function(char){
-
-    return{
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[char];
-
-  });
-
-}
-
-/* ==========================================
-   AUTO LOGIN IF TOKEN EXISTS
+   AUTO LOGIN
 ========================================== */
 
 window.addEventListener("DOMContentLoaded",async()=>{
