@@ -9,9 +9,18 @@
 <style>
 *{box-sizing:border-box}
 
+:root{
+  --bg:#080d19;
+  --panel:#111b2c;
+  --blue:#168cff;
+  --gold:#d4af37;
+  --border:#24344b;
+  --muted:#aabbd0;
+}
+
 body{
   margin:0;
-  background:#080d19;
+  background:var(--bg);
   color:#fff;
   font-family:Arial,sans-serif
 }
@@ -33,10 +42,12 @@ header{
   margin-top:4px
 }
 
+/* NAVIGATION FIX */
 nav{
   display:flex;
   gap:8px;
-  overflow:auto;
+  flex-wrap:wrap;
+  overflow:visible;
   margin-top:17px
 }
 
@@ -51,7 +62,24 @@ nav button,.btn{
   white-space:nowrap
 }
 
-nav button.active{background:#168cff}
+nav button{
+  flex:1 1 auto;
+}
+
+nav button.active{
+  background:#168cff;
+  color:white;
+}
+
+nav button:last-child{
+  background:#d4af37;
+  color:#08111f;
+}
+
+nav button:last-child.active{
+  background:#168cff;
+  color:white;
+}
 
 main{
   max-width:1100px;
@@ -254,6 +282,7 @@ footer{
   font-size:12px
 }
 
+/* PLAYER */
 .player-container{
   background:#111b2c;
   border:1px solid #d4af37;
@@ -264,16 +293,62 @@ footer{
 .player-container iframe{
   display:block;
   width:100%;
-  height:900px;
+  height:850px;
   border:0;
   background:#080d19
 }
 
+.player-actions{
+  padding:15px;
+  background:#111b2c;
+  text-align:center;
+  border-top:1px solid #24344b
+}
+
+.player-actions a{
+  display:inline-block;
+  background:#d4af37;
+  color:#08111f;
+  padding:13px 18px;
+  border-radius:9px;
+  font-weight:bold;
+  text-decoration:none
+}
+
+.player-actions a:active{
+  transform:scale(.98)
+}
+
+#player{
+  scroll-margin-top:15px
+}
+
 @media(max-width:600px){
+
   main{padding:12px}
+
+  header{padding:13px}
+
+  .brand{font-size:23px}
+
   .hero{padding:20px}
+
   .hero h1{font-size:23px}
-  .player-container iframe{height:850px}
+
+  nav button{
+    flex:1 1 calc(50% - 8px);
+    text-align:center;
+    padding:12px 8px;
+    font-size:13px
+  }
+
+  .player-container iframe{
+    height:800px
+  }
+
+  .grid{
+    grid-template-columns:1fr
+  }
 }
 </style>
 </head>
@@ -370,11 +445,18 @@ footer{
 <iframe
 id="livePlayerFrame"
 title="MATCHBLAST Live TV"
-src="about:blank"
-loading="lazy"
+src="/live.html"
 allow="autoplay; fullscreen"
 allowfullscreen>
 </iframe>
+
+<div class="player-actions">
+
+<a href="/live.html" target="_blank" rel="noopener">
+OPEN PLAYER IN FULL SCREEN ↗
+</a>
+
+</div>
 
 </div>
 
@@ -445,13 +527,18 @@ function switchTab(tab, button) {
     renderLive();
   }
 
-  // Load the live player when opened
+  // Player tab
   if (tab === "player") {
-    const frame = document.getElementById("livePlayerFrame");
 
-    if (frame && frame.src.includes("about:blank")) {
-      frame.src = "live.html";
-    }
+    const playerPanel = document.getElementById("player");
+
+    // Scroll down to the player
+    setTimeout(() => {
+      playerPanel.scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+    },100);
   }
 
   const titles = {
@@ -570,7 +657,7 @@ function renderMatches() {
 }
 
 
-// MATCH CARD (FIXED)
+// MATCH CARD
 function matchCard(f) {
 
   const live = isLive(f);
