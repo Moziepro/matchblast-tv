@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,7 +43,7 @@ header{
   margin-top:4px
 }
 
-/* NAVIGATION FIX */
+/* NAVIGATION */
 nav{
   display:flex;
   gap:8px;
@@ -62,23 +63,21 @@ nav button,.btn{
   white-space:nowrap
 }
 
-nav button{
-  flex:1 1 auto;
-}
+nav button{flex:1 1 auto}
 
 nav button.active{
   background:#168cff;
-  color:white;
+  color:white
 }
 
 nav button:last-child{
   background:#d4af37;
-  color:#08111f;
+  color:#08111f
 }
 
 nav button:last-child.active{
   background:#168cff;
-  color:white;
+  color:white
 }
 
 main{
@@ -87,23 +86,99 @@ main{
   padding:18px
 }
 
+/* HERO */
 .hero{
-  padding:24px;
-  border-radius:16px;
-  background:linear-gradient(130deg,#112648,#101727,#351a2a);
-  margin-bottom:18px
+  position:relative;
+  overflow:hidden;
+  padding:30px 25px;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 90% 15%,rgba(22,140,255,.28),transparent 35%),
+    linear-gradient(130deg,#112648,#101727 65%,#351a2a);
+  border:1px solid #263e5e;
+  margin-bottom:20px;
+  box-shadow:0 14px 35px rgba(0,0,0,.22)
+}
+
+.hero:after{
+  content:"⚽";
+  position:absolute;
+  right:20px;
+  bottom:-25px;
+  font-size:120px;
+  opacity:.08;
+  pointer-events:none
 }
 
 .hero h1{
-  font-size:27px;
-  margin:0 0 8px
+  font-size:clamp(25px,5vw,36px);
+  letter-spacing:-.5px;
+  margin:0 0 10px
 }
 
 .hero p{
   color:#b6c6db;
-  margin:0
+  margin:0;
+  max-width:620px;
+  line-height:1.5
 }
 
+.hero-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  position:relative;
+  z-index:2
+}
+
+.hero-actions button{
+  border:0;
+  display:inline-block;
+  padding:12px 17px;
+  border-radius:10px;
+  font-weight:800;
+  cursor:pointer;
+  background:#168cff;
+  color:#fff
+}
+
+.hero-actions button.secondary{
+  background:#d4af37;
+  color:#08111f
+}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:18px 0 12px
+}
+
+.section-head h2{
+  margin:0;
+  font-size:19px
+}
+
+.section-head small{color:var(--muted)}
+
+.featured-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:12px;
+  margin-bottom:20px
+}
+
+.featured-empty{
+  border:1px dashed #2b405e;
+  border-radius:12px;
+  padding:17px;
+  color:#9fb3cd;
+  grid-column:1/-1
+}
+
+/* CONTROLS */
 .controls{
   display:flex;
   gap:10px;
@@ -138,6 +213,7 @@ input[type=date]{
   margin:10px 0 16px
 }
 
+/* MATCH GRID */
 .grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
@@ -148,7 +224,14 @@ input[type=date]{
   background:#111b2c;
   border:1px solid #24344b;
   border-radius:13px;
-  padding:15px
+  padding:15px;
+  transition:transform .16s,border-color .16s,box-shadow .16s
+}
+
+.card:hover{
+  transform:translateY(-2px);
+  border-color:#3b77b5;
+  box-shadow:0 8px 25px rgba(0,0,0,.18)
 }
 
 .league{
@@ -205,12 +288,17 @@ input[type=date]{
 
 .badge.live{
   background:#d62442;
-  color:#fff
+  color:#fff;
+  animation:pulse 1.5s infinite
 }
 
 .badge.finished{
   background:#25394c;
   color:#b7c7d8
+}
+
+@keyframes pulse{
+  50%{opacity:.65}
 }
 
 .empty{
@@ -315,14 +403,11 @@ footer{
   text-decoration:none
 }
 
-.player-actions a:active{
-  transform:scale(.98)
-}
+.player-actions a:active{transform:scale(.98)}
 
-#player{
-  scroll-margin-top:15px
-}
+#player{scroll-margin-top:15px}
 
+/* MOBILE */
 @media(max-width:600px){
 
   main{padding:12px}
@@ -335,6 +420,16 @@ footer{
 
   .hero h1{font-size:23px}
 
+  .hero-actions button{
+    flex:1;
+    text-align:center
+  }
+
+  .section-head{
+    align-items:flex-start;
+    flex-direction:column
+  }
+
   nav button{
     flex:1 1 calc(50% - 8px);
     text-align:center;
@@ -342,13 +437,11 @@ footer{
     font-size:13px
   }
 
-  .player-container iframe{
-    height:800px
-  }
+  .player-container iframe{height:800px}
 
-  .grid{
-    grid-template-columns:1fr
-  }
+  .grid{grid-template-columns:1fr}
+
+  .featured-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -376,10 +469,30 @@ footer{
 <section class="hero">
 <h1 id="heroTitle">Football. Live. Everywhere.</h1>
 <p id="heroText">Fixtures, live scores and football results from around the world.</p>
+
+<div class="hero-actions">
+<button onclick="switchTab('fixtures',document.querySelector('nav button'))">
+⚽ Browse Matches
+</button>
+
+<button class="secondary"
+onclick="switchTab('player',document.querySelectorAll('nav button')[3])">
+📺 Watch Live
+</button>
+</div>
 </section>
 
 <!-- FIXTURES -->
 <section class="panel active" id="fixtures">
+
+<div class="section-head">
+<h2>⭐ Featured Matches</h2>
+<small>Live & upcoming action</small>
+</div>
+
+<div class="featured-grid" id="featuredMatches">
+<div class="featured-empty">Loading featured matches...</div>
+</div>
 
 <div class="controls">
 <input type="date" id="date">
@@ -527,12 +640,10 @@ function switchTab(tab, button) {
     renderLive();
   }
 
-  // Player tab
   if (tab === "player") {
 
     const playerPanel = document.getElementById("player");
 
-    // Scroll down to the player
     setTimeout(() => {
       playerPanel.scrollIntoView({
         behavior:"smooth",
@@ -582,6 +693,9 @@ async function loadMatches() {
   document.getElementById("matches").innerHTML =
     '<div class="empty">Loading matches...</div>';
 
+  document.getElementById("featuredMatches").innerHTML =
+    '<div class="featured-empty">Loading featured matches...</div>';
+
   try {
 
     const r = await fetch(
@@ -606,6 +720,7 @@ async function loadMatches() {
 
     renderMatches();
     renderLive();
+    renderFeatured();
 
   } catch (e) {
 
@@ -614,6 +729,9 @@ async function loadMatches() {
 
     document.getElementById("matches").innerHTML =
       '<div class="empty">' + esc(e.message) + '</div>';
+
+    document.getElementById("featuredMatches").innerHTML =
+      '<div class="featured-empty">Featured matches unavailable. Refresh to try again.</div>';
   }
 }
 
@@ -629,6 +747,40 @@ function isLive(f) {
 
 function isFinished(f) {
   return ["FT","AET","PEN"].includes(statusOf(f));
+}
+
+
+// FEATURED MATCHES
+function renderFeatured() {
+
+  const area = document.getElementById("featuredMatches");
+
+  if (!area) return;
+
+  const live = fixtures.filter(isLive);
+
+  const upcoming = fixtures.filter(
+    f => !isLive(f) && !isFinished(f)
+  );
+
+  const finished = fixtures.filter(isFinished);
+
+  // Live games first, upcoming second, completed last
+  const featured = [
+    ...live,
+    ...upcoming,
+    ...finished
+  ].slice(0,3);
+
+  if (!featured.length) {
+
+    area.innerHTML =
+      '<div class="featured-empty">No matches available for this date. Select another date to see fixtures.</div>';
+
+    return;
+  }
+
+  area.innerHTML = featured.map(matchCard).join("");
 }
 
 
@@ -760,7 +912,6 @@ async function loadStandings(force = false) {
   const status = document.getElementById("standingsStatus");
   const area = document.getElementById("tableArea");
 
-  // Remember selections
   try {
     localStorage.setItem("mbtv_league", league);
     localStorage.setItem("mbtv_season", season);
@@ -769,7 +920,6 @@ async function loadStandings(force = false) {
   const cacheKey = "mbtv_table_" + league + "_" + season;
   const cacheDuration = 60 * 60 * 1000;
 
-  // Use saved standings if available
   if (!force) {
 
     try {
@@ -835,7 +985,6 @@ async function loadStandings(force = false) {
     const leagueName = d.response[0].league.name;
     const seasonName = d.response[0].league.season;
 
-    // Save successful standings for one hour
     try {
 
       localStorage.setItem(
