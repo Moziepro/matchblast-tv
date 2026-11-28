@@ -412,7 +412,8 @@ function escapeHTML(value){
 }
 
 async function loadChannels(){
-  channelsBox.innerHTML='<div class="loading">Loading channels...</div>';
+async function loadChannels(){
+  channelsBox.innerHTML='<div class="loading">Loading MATCHBLAST TV...</div>';
   setStatus("Connecting to MATCHBLAST TV...");
 
   try{
@@ -429,14 +430,97 @@ async function loadChannels(){
     }
 
     channels=data.filter(c=>c.enabled&&c.url);
-    channelCount.textContent=channels.length+" channels";
+    channelCount.textContent=channels.length+" live channels";
 
     if(!channels.length){
-      channelsBox.innerHTML=
-        '<div class="empty">No live channels are available right now.<br>Please check back later.</div>';
-      matchTitle.textContent="No live channels";
+
+      const comingSoon=data.filter(c=>c.url||!c.enabled);
+
+      channelsBox.innerHTML=`
+        <div style="
+          width:100%;
+          padding:25px 15px;
+          text-align:center;
+          background:linear-gradient(145deg,#101a30,#080d19);
+          border:1px solid rgba(212,175,55,.35);
+          border-radius:14px;
+          margin-bottom:15px;
+        ">
+          <div style="font-size:40px;margin-bottom:12px;">⚽</div>
+
+          <h2 style="
+            color:#d4af37;
+            margin:0 0 10px;
+            font-size:22px;
+          ">LIVE FOOTBALL COMING SOON</h2>
+
+          <p style="
+            color:#b8c2d6;
+            margin:0;
+            font-size:14px;
+            line-height:1.7;
+          ">
+            MATCHBLAST TV is preparing your football channels.
+            <br>
+            Live matches, big competitions and unforgettable moments.
+          </p>
+
+          <div style="
+            margin-top:18px;
+            display:inline-block;
+            padding:8px 16px;
+            border:1px solid #d4af37;
+            border-radius:30px;
+            color:#d4af37;
+            font-size:12px;
+            font-weight:bold;
+          ">
+            🔴 BROADCASTS COMING SOON
+          </div>
+        </div>
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+          gap:10px;
+          width:100%;
+        ">
+          ${data.map(c=>`
+            <div style="
+              padding:14px 10px;
+              background:#111b2d;
+              border:1px solid #25344c;
+              border-radius:10px;
+              text-align:center;
+            ">
+              <div style="font-size:20px;margin-bottom:7px;">⚽</div>
+
+              <div style="
+                color:#fff;
+                font-weight:bold;
+                font-size:13px;
+              ">${escapeHTML(c.name||"Football Channel")}</div>
+
+              <div style="
+                color:#d4af37;
+                font-size:11px;
+                margin-top:5px;
+              ">${escapeHTML(c.title||"Football")}</div>
+
+              <div style="
+                color:#7f8da5;
+                font-size:10px;
+                margin-top:8px;
+              ">COMING SOON</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      matchTitle.textContent="Football streams coming soon";
       channelTitle.textContent="MATCHBLAST TV";
-      setStatus("No active streams configured.");
+      setStatus("Preparing live football broadcasts.");
+
       return;
     }
 
@@ -444,6 +528,7 @@ async function loadChannels(){
 
     if(currentChannel){
       const updated=channels.find(c=>c.id===currentChannel.id);
+
       if(updated){
         playChannel(updated,false);
         return;
@@ -453,8 +538,17 @@ async function loadChannels(){
     playChannel(channels[0]);
 
   }catch(error){
-    channelsBox.innerHTML=
-      '<div class="empty">Unable to load channels.<br>'+escapeHTML(error.message)+'</div>';
+
+    channelsBox.innerHTML=`
+      <div class="empty">
+        Unable to connect to MATCHBLAST TV.
+        <br>
+        ${escapeHTML(error.message)}
+        <br>
+        Please refresh and try again.
+      </div>
+    `;
+
     setStatus("Channel connection failed.","error");
   }
 }
