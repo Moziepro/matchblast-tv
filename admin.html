@@ -201,6 +201,47 @@ async function login(){
     return;
   }
 
+  try{
+    const auth = await fetch("/api/channels",{
+      method:"POST",
+      headers:{
+        "Authorization":"Bearer "+pass,
+        "X-Admin-Action":"login"
+      }
+    });
+
+    if(!auth.ok){
+      throw new Error("Incorrect admin password.");
+    }
+
+    const response = await fetch("/api/channels",{
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      throw new Error("Unable to load channels.");
+    }
+
+    const data = await response.json();
+
+    if(!Array.isArray(data)){
+      throw new Error("Invalid channel data.");
+    }
+
+    adminPassword=pass;
+    channelData=data;
+
+    document.getElementById("login").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+
+    renderChannels();
+
+  }catch(error){
+    adminPassword="";
+    showMessage(msg,error.message,"error");
+  }
+    }
+
   adminPassword = pass;
 
   try{
