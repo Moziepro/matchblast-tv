@@ -12,7 +12,8 @@
 :root{
 --bg:#080d19;--panel:#111b2c;--panel2:#18263b;
 --blue:#168cff;--gold:#f5c542;--text:#fff;
---muted:#9bacc2;--border:#26364d;--red:#ff3155
+--muted:#9bacc2;--border:#26364d;--red:#ff3155;
+--green:#28d17c
 }
 body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
 header{background:#0b1422;border-bottom:1px solid var(--border);
@@ -45,9 +46,8 @@ animation:spin .8s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .error h3{color:#ff536b}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#0c1626}
-button{cursor:pointer}
 .btn{background:var(--panel2);border:1px solid var(--border);
-color:white;padding:10px 13px;border-radius:8px}
+color:white;padding:10px 13px;border-radius:8px;cursor:pointer}
 .btn:hover{border-color:var(--blue)}
 .primary{background:var(--blue)}
 .details{padding:15px;border-top:1px solid var(--border)}
@@ -63,7 +63,7 @@ align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
 border-radius:12px;padding:14px;cursor:pointer;transition:.2s;min-width:0}
 .card:hover{border-color:var(--blue);transform:translateY(-2px)}
 .card.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.card.offline{opacity:.65;cursor:default}
+.card.offline{opacity:.7}
 .card-label{font-size:10px;font-weight:bold;color:#72bbff;
 background:#153252;padding:5px 8px;border-radius:5px;
 display:inline-block;margin-bottom:9px}
@@ -71,7 +71,29 @@ display:inline-block;margin-bottom:9px}
 .card p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
 .empty{padding:20px;border:1px dashed var(--border);
 border-radius:10px;background:var(--panel);color:var(--muted);text-align:center}
+
+/* TV GUIDE */
+.guide{border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.guide-row{display:grid;grid-template-columns:65px minmax(130px,1.2fr) minmax(140px,2fr) 100px;
+align-items:center;gap:12px;padding:13px 15px;background:var(--panel);
+border-bottom:1px solid var(--border)}
+.guide-row:last-child{border-bottom:0}
+.guide-number{font-weight:900;color:var(--blue);font-size:17px}
+.guide-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.guide-program{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.guide-status{font-size:10px;font-weight:bold;padding:6px 8px;
+border-radius:6px;text-align:center;white-space:nowrap}
+.status-now{color:#61e49b;background:#123526}
+.status-off{color:#aab7c8;background:#263244}
+.guide-watch{background:var(--blue);color:white;border:0;
+padding:8px 10px;border-radius:7px;font-size:12px;font-weight:bold}
+.guide-watch:disabled{background:#273347;color:#8b9bb0;cursor:default}
+.guide-top{display:grid;grid-template-columns:65px minmax(130px,1.2fr) minmax(140px,2fr) 100px;
+gap:12px;padding:10px 15px;background:#0c1626;
+font-size:10px;color:var(--muted);font-weight:bold;text-transform:uppercase;
+border-bottom:1px solid var(--border)}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+
 @media(max-width:850px){.cards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){
 header{padding:12px}.logo{font-size:18px}
@@ -81,6 +103,13 @@ h1{font-size:16px}.toolbar{gap:7px}
 .cards{grid-template-columns:repeat(2,1fr);gap:8px}
 .card{padding:11px}.card h3{font-size:13px}
 .section-head h2{font-size:17px}
+.guide-top{display:none}
+.guide-row{grid-template-columns:40px 1fr;gap:8px;padding:12px}
+.guide-number{grid-row:span 2;font-size:15px}
+.guide-name{font-size:13px}
+.guide-program{grid-column:2;font-size:12px}
+.guide-status{grid-column:2;justify-self:start}
+.guide-watch{grid-column:2;justify-self:start}
 }
 </style>
 </head>
@@ -95,6 +124,7 @@ h1{font-size:16px}.toolbar{gap:7px}
 </header>
 
 <div class="container">
+
 <section class="player-card">
 <div class="player-heading">
 <div>
@@ -134,14 +164,36 @@ h1{font-size:16px}.toolbar{gap:7px}
 </div>
 </section>
 
+<!-- CHANNEL GUIDE -->
+<section class="section">
+<div class="section-head">
+<h2>📅 TV CHANNEL GUIDE</h2>
+<small id="guideCount">Loading guide...</small>
+</div>
+
+<div class="guide">
+<div class="guide-top">
+<div>CH</div>
+<div>CHANNEL</div>
+<div>NOW PLAYING</div>
+<div>STATUS</div>
+</div>
+<div id="guideRows">
+<div class="empty">Loading channel guide...</div>
+</div>
+</div>
+</section>
+
+<!-- CHANNELS -->
 <section class="section">
 <div class="section-head">
 <h2>📺 MATCHBLAST CHANNELS</h2>
-<small id="channelCount">10 channels</small>
+<small id="channelCount">10 channel slots</small>
 </div>
 <div class="cards" id="channelGrid"></div>
 </section>
 
+<!-- MATCHES -->
 <section class="section">
 <div class="section-head">
 <h2>⚽ Live Matches</h2>
@@ -151,6 +203,7 @@ h1{font-size:16px}.toolbar{gap:7px}
 <div class="empty">Loading matches...</div>
 </div>
 </section>
+
 </div>
 
 <footer>MATCHBLAST TV · FEEL EVERY MATCH</footer>
@@ -267,6 +320,42 @@ return String(v??"").replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
+/* TV GUIDE */
+function renderGuide(){
+const grid=document.getElementById("guideRows");
+grid.innerHTML="";
+document.getElementById("guideCount").textContent="10 channels";
+
+for(let i=0;i<10;i++){
+let channel=channels[i]||null;
+let name=channel?(channel.name||channel.title||"Channel "+(i+1)):"MATCHBLAST "+(i+1);
+let url=channel?getStream(channel):"";
+let program=channel?getProgram(channel):"Coming Soon";
+let disabled=channel&&(channel.enabled===false||channel.enabled===0||channel.enabled==="false");
+let active=!!(channel&&url&&!disabled);
+
+let row=document.createElement("div");
+row.className="guide-row";
+
+row.innerHTML=`
+<div class="guide-number">${String(i+1).padStart(2,"0")}</div>
+<div class="guide-name">${escapeHtml(name)}</div>
+<div class="guide-program">${escapeHtml(program)}</div>
+<div class="guide-status ${active?"status-now":"status-off"}">${active?"● NOW":"○ OFFLINE"}</div>
+`;
+
+if(active){
+let button=document.createElement("button");
+button.className="guide-watch";
+button.textContent="WATCH";
+button.onclick=()=>playStream(url,name,program);
+row.appendChild(button);
+}
+
+grid.appendChild(row);
+}
+}
+
 /* TEN CHANNEL SLOTS */
 function renderChannels(){
 const grid=document.getElementById("channelGrid");
@@ -278,8 +367,8 @@ let channel=channels[i]||null;
 let name=channel?(channel.name||channel.title||"Channel "+(i+1)):"MATCHBLAST "+(i+1);
 let url=channel?getStream(channel):"";
 let program=channel?getProgram(channel):"Coming Soon";
-let enabled=channel&&(channel.enabled===false||channel.enabled===0||channel.enabled==="false")?false:true;
-let available=!!(channel&&url&&enabled);
+let disabled=channel&&(channel.enabled===false||channel.enabled===0||channel.enabled==="false");
+let available=!!(channel&&url&&!disabled);
 
 let card=document.createElement("div");
 card.className="card"+(available?"":" offline");
@@ -290,7 +379,7 @@ card.innerHTML=`
 `;
 if(available){
 card.onclick=()=>{
-document.querySelectorAll(".card").forEach(c=>c.classList.remove("selected"));
+document.querySelectorAll("#channelGrid .card").forEach(c=>c.classList.remove("selected"));
 card.classList.add("selected");
 playStream(url,name,program);
 };
@@ -299,6 +388,7 @@ card.onclick=()=>alert(name+" is not available yet. An authorized stream will be
 }
 grid.appendChild(card);
 }
+renderGuide();
 }
 
 /* MATCH DATA */
@@ -312,7 +402,6 @@ function matchTitle(m){
 let h=homeName(m),a=awayName(m);
 return h&&a?h+" vs "+a:m.title||m.name||"Live Match";
 }
-function matchId(m){return m.id||m.match_id||m.fixture_id||m.fixture?.id||""}
 
 function renderMatches(){
 let grid=document.getElementById("matchGrid");
@@ -368,6 +457,8 @@ renderChannels();
 }catch(e){
 document.getElementById("channelGrid").innerHTML=
 '<div class="empty">Channels unavailable. Please try again later.</div>';
+document.getElementById("guideRows").innerHTML=
+'<div class="empty">Guide unavailable.</div>';
 }
 }
 
