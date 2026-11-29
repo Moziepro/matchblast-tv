@@ -3,8 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
+<meta name="description" content="MATCHBLAST TV - Football fixtures, live scores, standings and football streaming. Feel Every Match.">
 <title>MATCHBLAST TV | Feel Every Match</title>
 
 <style>
@@ -12,539 +13,709 @@
 
 :root{
   --bg:#080d19;
-  --panel:#111b2c;
+  --panel:#101a2b;
+  --panel2:#142137;
   --blue:#168cff;
-  --gold:#d4af37;
-  --border:#24344b;
-  --muted:#aabbd0;
-  --red:#e52845;
-  --green:#27c281;
+  --blue2:#0865cf;
+  --gold:#f4c542;
+  --text:#f5f7fb;
+  --muted:#92a0b6;
+  --border:rgba(255,255,255,.09);
+  --green:#16d68a;
+  --red:#ff4b5c;
 }
 
 body{
   margin:0;
   background:var(--bg);
-  color:#fff;
-  font-family:Arial,sans-serif
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
 }
+
+button,input,select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+.container{
+  width:min(1200px,94%);
+  margin:auto;
+}
+
+/* HEADER */
 
 header{
-  background:#101a2b;
-  border-bottom:1px solid #23334d;
-  padding:16px
+  background:#0c1423;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:100;
 }
 
-.wrap{max-width:1100px;margin:auto}
-
-.brand{font-size:26px;font-weight:900}
-.brand span{color:#31a9ff}
-
-.tag{
-  color:#9cabc2;
-  font-size:12px;
-  margin-top:4px
-}
-
-nav{
+.header-inner{
+  min-height:68px;
   display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:17px
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
 }
 
-nav button,.btn{
-  border:0;
-  background:#1a2940;
-  color:white;
-  padding:11px 15px;
-  border-radius:9px;
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:900;
+  font-size:21px;
+  letter-spacing:-.5px;
+}
+
+.logo-icon{
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),#064ca7);
+  font-size:22px;
+}
+
+.logo span{
+  color:var(--gold);
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.live-indicator{
+  color:#ff5c67;
+  font-size:12px;
   font-weight:bold;
-  cursor:pointer
+  display:flex;
+  align-items:center;
+  gap:7px;
 }
 
-nav button{flex:1 1 auto}
-
-nav button.active{
-  background:#168cff;
-  color:white
+.live-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#ff4556;
+  animation:pulse 1.2s infinite;
 }
 
-nav button:last-child{
-  background:#d4af37;
-  color:#08111f
-}
-
-nav button:last-child.active{
-  background:#168cff;
-  color:white
-}
-
-main{
-  max-width:1100px;
-  margin:auto;
-  padding:18px
+@keyframes pulse{
+  50%{opacity:.35}
 }
 
 /* HERO */
 
 .hero{
+  margin-top:22px;
+  border-radius:20px;
+  padding:30px 25px;
+  min-height:215px;
   position:relative;
   overflow:hidden;
-  padding:30px 25px;
-  border-radius:18px;
   background:
-    radial-gradient(circle at 90% 15%,rgba(22,140,255,.28),transparent 35%),
-    linear-gradient(130deg,#112648,#101727 65%,#351a2a);
-  border:1px solid #263e5e;
-  margin-bottom:20px;
-  box-shadow:0 14px 35px rgba(0,0,0,.22)
+    radial-gradient(circle at 85% 30%,rgba(22,140,255,.28),transparent 35%),
+    linear-gradient(120deg,#102442,#081321 75%);
+  border:1px solid rgba(22,140,255,.25);
 }
 
 .hero:after{
   content:"⚽";
   position:absolute;
-  right:20px;
-  bottom:-25px;
-  font-size:120px;
-  opacity:.08;
-  pointer-events:none
+  right:30px;
+  top:30px;
+  font-size:100px;
+  opacity:.09;
+  transform:rotate(-20deg);
+}
+
+.hero-content{
+  position:relative;
+  z-index:2;
+}
+
+.hero-tag{
+  color:var(--gold);
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:2px;
 }
 
 .hero h1{
-  font-size:clamp(25px,5vw,36px);
-  letter-spacing:-.5px;
-  margin:0 0 10px
+  font-size:clamp(28px,5vw,46px);
+  line-height:1.1;
+  margin:12px 0;
+  font-weight:900;
+}
+
+.hero h1 span{
+  color:var(--blue);
 }
 
 .hero p{
-  color:#b6c6db;
-  margin:0;
-  max-width:620px;
-  line-height:1.5
+  color:#b7c6db;
+  font-size:14px;
+  margin:0 0 20px;
 }
 
 .hero-actions{
   display:flex;
-  gap:10px;
   flex-wrap:wrap;
-  margin-top:18px;
-  position:relative;
-  z-index:2
+  gap:10px;
 }
 
-.hero-actions button{
+.btn{
   border:0;
+  border-radius:9px;
   padding:12px 17px;
-  border-radius:10px;
-  font-weight:800;
-  cursor:pointer;
-  background:#168cff;
-  color:#fff
+  font-weight:bold;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
 }
 
-.hero-actions button.secondary{
-  background:#d4af37;
-  color:#08111f
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:white;
 }
 
-/* LIVE SUMMARY */
+.btn-secondary{
+  background:#18263b;
+  border:1px solid var(--border);
+  color:white;
+}
 
-.live-summary{
+/* STATS */
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:20px 0;
+}
+
+.stat{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:15px;
+  border-radius:13px;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-number{
+  font-size:25px;
+  font-weight:900;
+  margin-top:6px;
+}
+
+.stat-live .stat-number{
+  color:var(--red);
+}
+
+.stat-upcoming .stat-number{
+  color:var(--blue);
+}
+
+.stat-finished .stat-number{
+  color:var(--green);
+}
+
+/* NAV */
+
+.nav-tabs{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  padding:4px 0 12px;
+  scrollbar-width:none;
+}
+
+.nav-tabs::-webkit-scrollbar{
+  display:none;
+}
+
+.nav-tab{
+  white-space:nowrap;
+  border:1px solid var(--border);
+  background:#101a2b;
+  color:var(--muted);
+  padding:11px 17px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.nav-tab.active{
+  background:var(--blue);
+  border-color:var(--blue);
+  color:white;
+}
+
+/* SECTION */
+
+.section{
+  margin:20px 0;
+}
+
+.section-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:15px;
+}
+
+.section-title{
   display:flex;
   align-items:center;
   gap:9px;
-  flex-wrap:wrap;
-  margin-top:16px;
+  font-size:19px;
+  font-weight:900;
+}
+
+.section-title .accent{
+  color:var(--gold);
+}
+
+.section-subtitle{
+  color:var(--muted);
   font-size:12px;
-  color:#bdcce0
+  margin-top:5px;
 }
-
-.live-dot{
-  width:9px;
-  height:9px;
-  background:#e52845;
-  border-radius:50%;
-  display:inline-block;
-  animation:pulse 1.3s infinite
-}
-
-.summary-pill{
-  background:#101c30;
-  border:1px solid #2a3d59;
-  padding:6px 10px;
-  border-radius:20px
-}
-
-.summary-pill strong{color:#fff}
-
-/* SECTION HEADERS */
-
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:18px 0 12px
-}
-
-.section-head h2{
-  margin:0;
-  font-size:19px
-}
-
-.section-head small{color:var(--muted)}
 
 /* FEATURED */
 
-.featured-grid{
+.featured{
+  background:linear-gradient(130deg,#122744,#101827);
+  border:1px solid rgba(22,140,255,.25);
+  border-radius:16px;
+  padding:20px;
+}
+
+.featured-top{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:18px;
+}
+
+.featured-match{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:12px;
-  margin-bottom:20px
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:15px;
+  text-align:center;
 }
 
-.featured-empty{
-  border:1px dashed #2b405e;
-  border-radius:12px;
-  padding:17px;
-  color:#9fb3cd;
-  grid-column:1/-1
+.featured-team{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  font-weight:bold;
 }
 
-/* CONTROLS */
+.featured-team img{
+  width:62px;
+  height:62px;
+  object-fit:contain;
+}
+
+.featured-score{
+  font-size:27px;
+  font-weight:900;
+}
+
+.featured-vs{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.featured-bottom{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:18px;
+}
+
+.featured-bottom a{
+  color:var(--blue);
+  font-weight:bold;
+}
+
+/* FIXTURES */
 
 .controls{
   display:flex;
-  gap:10px;
   flex-wrap:wrap;
-  margin:18px 0
+  gap:9px;
+  width:100%;
 }
 
-input,select{
-  background:#121e30;
-  color:#fff;
-  border:1px solid #2a3d59;
+.control{
+  min-height:42px;
   border-radius:9px;
-  padding:12px;
-  font-size:15px;
-  max-width:100%
+  border:1px solid var(--border);
+  background:#111c2d;
+  color:white;
+  padding:9px 12px;
 }
 
-input[type=date]{
+.search-control{
   flex:1;
-  min-width:150px
+  min-width:150px;
 }
 
-#search{
-  flex:2;
-  min-width:150px
-}
-
-.btn{background:#168cff}
-
-.btn:disabled{
-  opacity:.6;
-  cursor:wait
-}
-
-.status{
-  font-size:12px;
-  color:#aabbd0;
-  margin:10px 0 16px;
-  line-height:1.6
-}
-
-/* MATCH GRID */
-
-.grid{
+.matches-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:13px
-}
-
-.card{
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:13px;
-  padding:15px;
-  transition:transform .16s,border-color .16s,box-shadow .16s
-}
-
-.card:hover{
-  transform:translateY(-2px);
-  border-color:#3b77b5;
-  box-shadow:0 8px 25px rgba(0,0,0,.18)
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
 }
 
 .match-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:14px;
+  transition:.2s;
   cursor:pointer;
-  position:relative
 }
 
-.match-card:active{transform:scale(.985)}
-
-.match-card.is-live{
-  border-color:#79283a;
-  background:
-    linear-gradient(145deg,rgba(229,40,69,.08),transparent 55%),
-    #111b2c
+.match-card:hover{
+  border-color:rgba(22,140,255,.6);
+  transform:translateY(-2px);
 }
 
-.match-card.is-live:hover{
-  border-color:#e52845;
-  box-shadow:0 8px 25px rgba(229,40,69,.13)
+.match-card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:7px;
+  margin-bottom:12px;
 }
 
-.live-card-top{
+.league-info{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:10px
+  gap:7px;
+  min-width:0;
+  color:var(--muted);
+  font-size:11px;
 }
 
-.league{
-  font-size:12px;
-  color:#91a8c7;
-  margin-bottom:12px
+.league-logo{
+  width:20px;
+  height:20px;
+  object-fit:contain;
 }
 
-.teams{
-  display:flex;
+.match-status{
+  font-size:10px;
+  font-weight:bold;
+  white-space:nowrap;
+  padding:5px 8px;
+  border-radius:20px;
+  background:#202c3f;
+  color:#b5c1d2;
+}
+
+.status-live{
+  color:#ff5362;
+  background:rgba(255,75,92,.12);
+}
+
+.status-finished{
+  color:#8e9db2;
+}
+
+.status-upcoming{
+  color:#66b4ff;
+  background:rgba(22,140,255,.12);
+}
+
+.match-teams{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
   align-items:center;
-  justify-content:space-between;
-  gap:10px
+  gap:5px;
 }
 
 .team{
-  width:40%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   text-align:center;
-  font-weight:bold;
-  font-size:14px
+  gap:8px;
+  min-width:0;
 }
 
 .team img{
-  width:38px;
-  height:38px;
+  width:43px;
+  height:43px;
   object-fit:contain;
-  display:block;
-  margin:0 auto 8px
+}
+
+.team-name{
+  font-size:12px;
+  font-weight:bold;
+  line-height:1.3;
+  overflow-wrap:anywhere;
 }
 
 .score{
-  text-align:center;
-  font-size:23px;
+  font-size:22px;
   font-weight:900;
-  min-width:60px
+  white-space:nowrap;
 }
 
-.score.live-score{color:#fff}
-
-.time{
-  font-size:12px;
-  color:#b3c4d9;
-  text-align:center;
-  margin-top:9px
+.score.upcoming{
+  color:var(--muted);
+  font-size:15px;
 }
 
-.badge{
-  display:inline-block;
-  padding:4px 8px;
-  border-radius:6px;
-  font-size:10px;
-  font-weight:bold;
-  background:#293850;
-  color:#cbd8e9
+.match-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:13px;
+  padding-top:11px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:11px;
 }
 
-.badge.live{
-  background:#d62442;
-  color:#fff;
-  animation:pulse 1.5s infinite
+.match-footer strong{
+  color:var(--blue);
 }
 
-.badge.finished{
-  background:#25394c;
-  color:#b7c7d8
-}
+/* LIVE */
 
-.badge.upcoming{
-  background:#1a3857;
-  color:#8ec9ff
-}
-
-.badge.halftime{
-  background:#8b5d19;
-  color:#ffe3a3
-}
-
-.match-minute{
-  color:#ff7187;
-  font-weight:bold;
-  font-size:12px
-}
-
-.match-link{
-  text-align:center;
-  font-size:12px;
-  color:#d4af37;
-  margin-top:12px;
-  font-weight:bold;
-  padding-top:10px;
-  border-top:1px solid #24344b
-}
-
-.match-card:hover .match-link{color:#42b0ff}
-
-@keyframes pulse{
-  50%{opacity:.55}
-}
-
-.empty{
-  background:#111b2c;
-  border:1px solid #24344b;
+.live-banner{
+  padding:14px;
   border-radius:12px;
-  padding:25px;
-  text-align:center;
-  color:#b8c6d8;
-  grid-column:1/-1
+  background:rgba(255,75,92,.07);
+  border:1px solid rgba(255,75,92,.17);
+  color:#ff8b95;
+  font-size:13px;
+  margin-bottom:14px;
 }
-
-/* TABS */
-
-.panel{display:none}
-.panel.active{display:block}
 
 /* STANDINGS */
 
 .table-wrap{
   overflow-x:auto;
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:12px
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--panel);
 }
 
 table{
-  border-collapse:collapse;
   width:100%;
-  min-width:600px
+  border-collapse:collapse;
+  min-width:500px;
 }
 
 th,td{
-  padding:12px 9px;
+  padding:12px 10px;
+  border-bottom:1px solid var(--border);
   text-align:center;
-  border-bottom:1px solid #24344b;
-  font-size:13px
+  font-size:12px;
 }
 
 th{
-  color:#9fb5d1;
-  background:#17253a;
-  font-size:11px
-}
-
-td:nth-child(2),th:nth-child(2){text-align:left}
-
-.rank{
+  color:var(--muted);
   font-weight:bold;
-  color:#69b9ff
+  background:#111d30;
 }
 
-.club{
+td.team-cell{
+  text-align:left;
+  font-weight:bold;
+}
+
+.table-team{
   display:flex;
   align-items:center;
   gap:8px;
-  text-align:left
 }
 
-.club img{
+.table-team img{
   width:24px;
   height:24px;
-  object-fit:contain
+  object-fit:contain;
+}
+
+.position{
+  color:var(--muted);
 }
 
 .points{
   font-weight:900;
-  color:#fff
+  color:var(--gold);
 }
 
-/* PLAYER */
+/* WATCH */
 
-.player-container{
-  background:#111b2c;
-  border:1px solid #d4af37;
-  border-radius:12px;
-  overflow:hidden
+.watch-panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  overflow:hidden;
 }
 
-.player-container iframe{
-  display:block;
-  width:100%;
-  height:850px;
-  border:0;
-  background:#080d19
-}
-
-.player-actions{
+.watch-header{
   padding:15px;
-  background:#111b2c;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.player-frame{
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+  border:0;
+  display:block;
+}
+
+.watch-footer{
+  padding:13px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* STATES */
+
+.empty-state{
   text-align:center;
-  border-top:1px solid #24344b
+  padding:35px 15px;
+  color:var(--muted);
+  background:var(--panel);
+  border:1px dashed var(--border);
+  border-radius:13px;
 }
 
-.player-actions a{
-  display:inline-block;
-  background:#d4af37;
-  color:#08111f;
-  padding:13px 18px;
-  border-radius:9px;
-  font-weight:bold;
-  text-decoration:none
+.loading{
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
 }
 
-.player-actions a:active{transform:scale(.98)}
+.error{
+  color:#ff7581;
+  font-size:13px;
+  padding:12px;
+}
 
-#player{scroll-margin-top:15px}
+.refresh-btn{
+  border:1px solid var(--border);
+  background:#132139;
+  color:white;
+  padding:9px 12px;
+  border-radius:8px;
+}
+
+.refresh-btn:disabled{
+  opacity:.5;
+}
 
 /* FOOTER */
 
 footer{
+  border-top:1px solid var(--border);
+  margin-top:40px;
+  padding:25px 0;
   text-align:center;
-  padding:25px;
-  color:#71849f;
-  font-size:12px
+  color:var(--muted);
+  font-size:12px;
 }
 
-/* MOBILE */
+footer strong{
+  color:var(--gold);
+}
 
-@media(max-width:600px){
+.hidden{
+  display:none!important;
+}
 
-  main{padding:12px}
-  header{padding:13px}
-  .brand{font-size:23px}
-  .hero{padding:20px}
-  .hero h1{font-size:23px}
-
-  .hero-actions button{
-    flex:1;
-    text-align:center
+@media(max-width:700px){
+  .stats{
+    grid-template-columns:repeat(2,1fr);
   }
 
-  .section-head{
-    align-items:flex-start;
-    flex-direction:column
+  .matches-grid{
+    grid-template-columns:1fr;
   }
 
-  nav button{
-    flex:1 1 calc(50% - 8px);
-    text-align:center;
-    padding:12px 8px;
-    font-size:13px
+  .hero{
+    padding:24px 18px;
   }
 
-  .player-container iframe{height:800px}
-  .grid{grid-template-columns:1fr}
-  .featured-grid{grid-template-columns:1fr}
+  .hero:after{
+    right:8px;
+    font-size:75px;
+  }
+
+  .logo{
+    font-size:17px;
+  }
+
+  .header-inner{
+    min-height:60px;
+  }
+
+  .featured-match{
+    gap:5px;
+  }
+
+  .featured-team img{
+    width:47px;
+    height:47px;
+  }
+
+  .featured-score{
+    font-size:22px;
+  }
+
+  .featured{
+    padding:15px;
+  }
+}
+
+@media(max-width:380px){
+  .team-name{
+    font-size:11px;
+  }
+
+  .score{
+    font-size:19px;
+  }
+
+  .nav-tab{
+    padding:10px 12px;
+  }
 }
 </style>
 </head>
@@ -552,3576 +723,870 @@ footer{
 <body>
 
 <header>
-<div class="wrap">
+  <div class="container header-inner">
+    <a class="logo" href="/">
+      <div class="logo-icon">⚽</div>
+      <div>MATCHBLAST <span>TV</span></div>
+    </a>
 
-<div class="brand">MATCH<span>BLAST</span> TV ⚽</div>
-<div class="tag">FEEL EVERY MATCH.</div>
-
-<nav>
-<button class="active" onclick="switchTab('fixtures',this)">Fixtures & Scores</button>
-<button onclick="switchTab('standings',this)">🏆 Standings</button>
-<button onclick="switchTab('live',this)">🔴 Live Matches</button>
-<button onclick="switchTab('player',this)">📺 WATCH LIVE</button>
-</nav>
-
-</div>
+    <div class="header-right">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        LIVE FOOTBALL
+      </div>
+    </div>
+  </div>
 </header>
 
-<main>
+<main class="container">
+
+<!-- HERO -->
 
 <section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">THE HOME OF FOOTBALL</div>
 
-<h1 id="heroTitle">Football. Live. Everywhere.</h1>
+    <h1>FEEL EVERY <span>MATCH.</span></h1>
 
-<p id="heroText">
-Fixtures, live scores and football results from around the world.
-</p>
+    <p>Live scores. Fixtures. Football action. All in one place.</p>
 
-<div class="hero-actions">
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showTab('live')">
+        🔴 Live Matches
+      </button>
 
-<button onclick="switchTab('fixtures',document.querySelector('nav button'))">
-⚽ Browse Matches
-</button>
-
-<button class="secondary"
-onclick="switchTab('player',document.querySelectorAll('nav button')[3])">
-📺 Watch Live
-</button>
-
-</div>
-
-<div class="live-summary" id="liveSummary">
-<span class="live-dot"></span>
-<span>Checking live football...</span>
-</div>
-
+      <button class="btn btn-secondary" onclick="showTab('watch')">
+        ▶ Watch Live
+      </button>
+    </div>
+  </div>
 </section>
 
-<!-- FIXTURES -->
+<!-- STATS -->
 
-<section class="panel active" id="fixtures">
+<section class="stats">
+  <div class="stat stat-live">
+    <div class="stat-label">LIVE NOW</div>
+    <div class="stat-number" id="liveCount">0</div>
+  </div>
 
-<div class="section-head">
-<h2>⭐ Featured Matches</h2>
-<small>Live matches appear first</small>
-</div>
+  <div class="stat stat-upcoming">
+    <div class="stat-label">UPCOMING</div>
+    <div class="stat-number" id="upcomingCount">0</div>
+  </div>
 
-<div class="featured-grid" id="featuredMatches">
-<div class="featured-empty">Loading featured matches...</div>
-</div>
+  <div class="stat stat-finished">
+    <div class="stat-label">FINISHED</div>
+    <div class="stat-number" id="finishedCount">0</div>
+  </div>
 
-<div class="controls">
-
-<input type="date" id="date">
-
-<input id="search"
-placeholder="Search team or league..."
-oninput="renderMatches()">
-
-<button class="btn" id="refreshButton" onclick="loadMatches()">
-↻ Refresh
-</button>
-
-</div>
-
-<div class="status" id="matchStatus">Loading fixtures...</div>
-
-<div class="grid" id="matches"></div>
-
+  <div class="stat">
+    <div class="stat-label">MATCHES</div>
+    <div class="stat-number" id="totalCount">0</div>
+  </div>
 </section>
 
-<!-- STANDINGS -->
+<!-- NAVIGATION -->
 
-<section class="panel" id="standings">
+<nav class="nav-tabs">
+  <button class="nav-tab active" data-tab="fixtures" onclick="showTab('fixtures')">
+    ⚽ Fixtures
+  </button>
 
-<div class="controls">
+  <button class="nav-tab" data-tab="live" onclick="showTab('live')">
+    🔴 Live
+  </button>
 
-<select id="leagueSelect" onchange="loadStandings()">
-<option value="39">🇬🇧 Premier League</option>
-<option value="140">🇪🇸 La Liga</option>
-<option value="135">🇮🇹 Serie A</option>
-<option value="78">🇩🇪 Bundesliga</option>
-<option value="61">🇫🇷 Ligue 1</option>
-<option value="2">🏆 UEFA Champions League</option>
-<option value="88">🇳🇱 Eredivisie</option>
-<option value="94">🇵🇹 Primeira Liga</option>
-<option value="179">🇺🇬 Uganda Premier League</option>
-</select>
+  <button class="nav-tab" data-tab="standings" onclick="showTab('standings')">
+    🏆 Standings
+  </button>
 
-<select id="season" onchange="loadStandings()">
-<option value="2025">2025 Season</option>
-<option value="2024">2024 Season</option>
-<option value="2023">2023 Season</option>
-<option value="2022">2022 Season</option>
-</select>
+  <button class="nav-tab" data-tab="watch" onclick="showTab('watch')">
+    📺 Watch Live
+  </button>
+</nav>
 
-<button class="btn" onclick="loadStandings(true)">
-↻ Refresh
-</button>
+<!-- FEATURED -->
 
-</div>
+<section class="section" id="featuredSection">
+  <div class="section-header">
+    <div>
+      <div class="section-title">⭐ <span class="accent">FEATURED</span> MATCH</div>
+      <div class="section-subtitle">The match to watch</div>
+    </div>
+  </div>
 
-<div class="status" id="standingsStatus">
-Select a league to view standings.
-</div>
-
-<div id="tableArea"></div>
-
+  <div id="featuredMatch">
+    <div class="loading">Loading featured match...</div>
+  </div>
 </section>
 
-<!-- LIVE MATCHES -->
+<!-- FIXTURES TAB -->
 
-<section class="panel" id="live">
+<section class="section tab-content" id="fixturesTab">
 
-<div class="section-head">
-<h2>🔴 Live Match Centre</h2>
-<small>Automatically refreshed</small>
-</div>
+  <div class="section-header">
+    <div>
+      <div class="section-title">⚽ MATCH <span class="accent">CENTRE</span></div>
+      <div class="section-subtitle">Fixtures, results and live scores</div>
+    </div>
 
-<div class="status" id="liveStatus">
-Checking live matches...
-</div>
+    <button class="refresh-btn" onclick="loadMatches()">
+      ↻ Refresh
+    </button>
+  </div>
 
-<div class="grid" id="liveMatches"></div>
+  <div class="controls">
+    <input class="control" type="date" id="datePicker">
 
+    <input class="control search-control" id="searchInput"
+      placeholder="Search team or league...">
+
+    <select class="control" id="statusFilter">
+      <option value="all">All Matches</option>
+      <option value="live">Live Only</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="finished">Finished</option>
+    </select>
+  </div>
+
+  <div id="fixturesMessage"></div>
+
+  <div class="matches-grid" id="fixturesGrid">
+    <div class="loading">Loading fixtures...</div>
+  </div>
 </section>
 
-<!-- LIVE PLAYER -->
+<!-- LIVE TAB -->
 
-<section class="panel" id="player">
+<section class="section tab-content hidden" id="liveTab">
 
-<div class="hero">
-<h1>📺 MATCHBLAST LIVE TV</h1>
-<p>Watch football directly inside MATCHBLAST TV.</p>
-</div>
+  <div class="section-header">
+    <div>
+      <div class="section-title">🔴 LIVE <span class="accent">MATCHES</span></div>
+      <div class="section-subtitle">Follow football happening now</div>
+    </div>
 
-<div class="player-container">
+    <button class="refresh-btn" onclick="loadMatches()">
+      ↻ Refresh
+    </button>
+  </div>
 
-<iframe
-id="livePlayerFrame"
-title="MATCHBLAST Live TV"
-src="/live.html"
-allow="autoplay; fullscreen; picture-in-picture"
-allowfullscreen>
-</iframe>
+  <div class="live-banner">
+    🔴 Live scores automatically update every 60 seconds.
+  </div>
 
-<div class="player-actions">
+  <div class="matches-grid" id="liveGrid">
+    <div class="loading">Loading live matches...</div>
+  </div>
+</section>
 
-<a href="/live.html" target="_blank" rel="noopener">
-OPEN PLAYER IN FULL SCREEN ↗
-</a>
+<!-- STANDINGS TAB -->
 
-</div>
+<section class="section tab-content hidden" id="standingsTab">
 
-</div>
+  <div class="section-header">
+    <div>
+      <div class="section-title">🏆 LEAGUE <span class="accent">STANDINGS</span></div>
+      <div class="section-subtitle">League tables and team rankings</div>
+    </div>
 
+    <button class="refresh-btn" onclick="loadStandings(true)">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="controls" style="margin-bottom:15px">
+    <select class="control" id="leagueSelect">
+      <option value="39">Premier League</option>
+      <option value="140">La Liga</option>
+      <option value="135">Serie A</option>
+      <option value="78">Bundesliga</option>
+      <option value="61">Ligue 1</option>
+      <option value="2">Champions League</option>
+      <option value="88">Eredivisie</option>
+      <option value="94">Primeira Liga</option>
+      <option value="179">Uganda Premier League</option>
+    </select>
+
+    <select class="control" id="seasonSelect">
+      <option value="2026">2026</option>
+      <option value="2025" selected>2025</option>
+      <option value="2024">2024</option>
+    </select>
+  </div>
+
+  <div id="standingsMessage"></div>
+
+  <div class="table-wrap" id="standingsTable">
+    <div class="loading">Select a league to load standings...</div>
+  </div>
+</section>
+
+<!-- WATCH TAB -->
+
+<section class="section tab-content hidden" id="watchTab">
+
+  <div class="section-header">
+    <div>
+      <div class="section-title">📺 WATCH <span class="accent">LIVE</span></div>
+      <div class="section-subtitle">MATCHBLAST TV live player</div>
+    </div>
+  </div>
+
+  <div class="watch-panel">
+
+    <div class="watch-header">
+      <strong>⚽ MATCHBLAST TV</strong>
+
+      <a href="/live.html" class="btn btn-primary" target="_blank">
+        ⛶ Fullscreen
+      </a>
+    </div>
+
+    <iframe
+      class="player-frame"
+      src="/live.html"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+
+    <div class="watch-footer">
+      Only authorized streams are available. Stream availability may vary.
+    </div>
+  </div>
 </section>
 
 </main>
 
 <footer>
-MATCHBLAST TV · FEEL EVERY MATCH · Football data powered by API-Football
+  <div class="container">
+    <strong>MATCHBLAST TV</strong> — FEEL EVERY MATCH ⚽
+    <br><br>
+    Live football • Fixtures • Results • Standings
+    <br><br>
+    © 2026 MATCHBLAST TV
+  </div>
 </footer>
 
 <script>
+/* =========================================
+   MATCHBLAST TV HOMEPAGE
+========================================= */
 
-let fixtures = [];
-let standingsData = [];
-let activeTab = "fixtures";
+const API = "/api";
+
+let matches = [];
+let currentTab = "fixtures";
 let loadingMatches = false;
-let lastUpdateTime = null;
 let standingsLoading = false;
 
+const LIVE_STATUSES = ["1H","2H","HT","ET","BT","P","LIVE"];
+const FINISHED_STATUSES = ["FT","AET","PEN"];
 
-// KAMPALA DATE
+function isLive(match){
+  return LIVE_STATUSES.includes(match.fixture?.status?.short);
+}
 
-function kampalaDate(){
+function isFinished(match){
+  return FINISHED_STATUSES.includes(match.fixture?.status?.short);
+}
 
-  return new Intl.DateTimeFormat("en-CA",{
+function isUpcoming(match){
+  return !isLive(match) && !isFinished(match);
+}
+
+function escapeHTML(value){
+  return String(value ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function safeImage(url){
+  if(!url) return "";
+  return escapeHTML(url);
+}
+
+function getStatus(match){
+  const status = match.fixture?.status || {};
+  const short = status.short || "";
+
+  if(isLive(match)){
+    if(short === "HT") return "HALF TIME";
+    if(short === "ET") return "EXTRA TIME";
+    if(short === "BT") return "BREAK";
+    if(short === "P") return "PENALTIES";
+    return (status.elapsed != null ? status.elapsed + "'" : "LIVE");
+  }
+
+  if(isFinished(match)){
+    if(short === "AET") return "AFTER EXTRA TIME";
+    if(short === "PEN") return "PENALTIES";
+    return "FULL TIME";
+  }
+
+  return "UPCOMING";
+}
+
+function getStatusClass(match){
+  if(isLive(match)) return "status-live";
+  if(isFinished(match)) return "status-finished";
+  return "status-upcoming";
+}
+
+function getScore(match){
+  const home = match.goals?.home;
+  const away = match.goals?.away;
+
+  if(home === null || away === null || home === undefined || away === undefined){
+    return null;
+  }
+
+  return `${home} - ${away}`;
+}
+
+function getDateTime(match){
+  const date = match.fixture?.date;
+
+  if(!date) return "";
+
+  return new Date(date).toLocaleString("en-UG",{
+    timeZone:"Africa/Kampala",
+    day:"numeric",
+    month:"short",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:false
+  }) + " EAT";
+}
+
+function getKickoff(match){
+  const date = match.fixture?.date;
+
+  if(!date) return "--:--";
+
+  return new Date(date).toLocaleTimeString("en-UG",{
+    timeZone:"Africa/Kampala",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:false
+  });
+}
+
+function getLeagueName(match){
+  return match.league?.name || "Football";
+}
+
+function getMatchId(match){
+  return match.fixture?.id;
+}
+
+function openMatch(match){
+  const id = getMatchId(match);
+  if(id){
+    window.location.href = "/match.html?id=" + encodeURIComponent(id);
+  }
+}
+
+/* TAB SWITCHING */
+
+function showTab(tab){
+  currentTab = tab;
+
+  document.querySelectorAll(".tab-content").forEach(section=>{
+    section.classList.add("hidden");
+  });
+
+  document.querySelectorAll(".nav-tab").forEach(button=>{
+    button.classList.remove("active");
+  });
+
+  const section = document.getElementById(tab + "Tab");
+  if(section) section.classList.remove("hidden");
+
+  const button = document.querySelector(`[data-tab="${tab}"]`);
+  if(button) button.classList.add("active");
+
+  const featured = document.getElementById("featuredSection");
+  featured.classList.toggle("hidden",tab !== "fixtures");
+
+  if(tab === "standings" && !document.getElementById("standingsTable").dataset.loaded){
+    loadStandings();
+  }
+
+  if(tab === "live"){
+    renderLive();
+  }
+}
+
+/* MATCH CARD */
+
+function matchCard(match){
+  const home = match.teams?.home || {};
+  const away = match.teams?.away || {};
+  const league = match.league || {};
+  const status = getStatus(match);
+  const score = getScore(match);
+  const time = getKickoff(match);
+  const id = getMatchId(match);
+
+  const homeLogo = safeImage(home.logo);
+  const awayLogo = safeImage(away.logo);
+  const leagueLogo = safeImage(league.logo);
+
+  return `
+    <div class="match-card" onclick="openMatchById(${Number(id)||0})">
+
+      <div class="match-card-top">
+        <div class="league-info">
+          ${leagueLogo ? `<img class="league-logo" src="${leagueLogo}" loading="lazy">` : ""}
+          <span>${escapeHTML(league.name || "Football")}</span>
+        </div>
+
+        <span class="match-status ${getStatusClass(match)}">
+          ${escapeHTML(status)}
+        </span>
+      </div>
+
+      <div class="match-teams">
+
+        <div class="team">
+          ${homeLogo ? `<img src="${homeLogo}" loading="lazy">` : ""}
+          <div class="team-name">${escapeHTML(home.name || "Home")}</div>
+        </div>
+
+        <div class="score ${score===null?"upcoming":""}">
+          ${score===null ? time : escapeHTML(score)}
+        </div>
+
+        <div class="team">
+          ${awayLogo ? `<img src="${awayLogo}" loading="lazy">` : ""}
+          <div class="team-name">${escapeHTML(away.name || "Away")}</div>
+        </div>
+
+      </div>
+
+      <div class="match-footer">
+        <span>${escapeHTML(getDateTime(match))}</span>
+        <strong>Match Centre →</strong>
+      </div>
+
+    </div>
+  `;
+}
+
+function openMatchById(id){
+  if(id){
+    window.location.href="/match.html?id="+encodeURIComponent(id);
+  }
+}
+
+/* SORT */
+
+function sortMatches(list){
+  return [...list].sort((a,b)=>{
+    if(isLive(a) && !isLive(b)) return -1;
+    if(!isLive(a) && isLive(b)) return 1;
+
+    if(isUpcoming(a) && isFinished(b)) return -1;
+    if(isFinished(a) && isUpcoming(b)) return 1;
+
+    const da = new Date(a.fixture?.date || 0).getTime();
+    const db = new Date(b.fixture?.date || 0).getTime();
+
+    if(isFinished(a) && isFinished(b)) return db-da;
+
+    return da-db;
+  });
+}
+
+/* LOAD FIXTURES */
+
+async function loadMatches(silent=false){
+  if(loadingMatches) return;
+
+  loadingMatches=true;
+
+  const refreshButtons=document.querySelectorAll(".refresh-btn");
+  refreshButtons.forEach(b=>b.disabled=true);
+
+  if(!silent && matches.length===0){
+    document.getElementById("fixturesGrid").innerHTML=
+      `<div class="loading">Loading football fixtures...</div>`;
+  }
+
+  try{
+    const selectedDate=document.getElementById("datePicker").value;
+
+    const response=await fetch(
+      `${API}/fixtures?date=${encodeURIComponent(selectedDate)}`,
+      {cache:"no-store"}
+    );
+
+    if(!response.ok){
+      throw new Error("Fixtures request failed");
+    }
+
+    const data=await response.json();
+
+    let list=data.response || data.fixtures || data.matches || [];
+
+    if(!Array.isArray(list)){
+      list=[];
+    }
+
+    matches=sortMatches(list);
+
+    renderAll();
+
+    document.getElementById("fixturesMessage").innerHTML="";
+
+  }catch(error){
+    console.error(error);
+
+    if(matches.length===0){
+      document.getElementById("fixturesGrid").innerHTML=
+        `<div class="empty-state">
+          Unable to load fixtures.<br><br>
+          Check your connection and try again.
+        </div>`;
+    }
+
+    document.getElementById("fixturesMessage").innerHTML=
+      `<div class="error">Could not refresh fixtures. Please try again.</div>`;
+
+  }finally{
+    loadingMatches=false;
+    refreshButtons.forEach(b=>b.disabled=false);
+  }
+}
+
+/* RENDER */
+
+function renderAll(){
+  updateStats();
+  renderFeatured();
+  renderFixtures();
+  renderLive();
+}
+
+function updateStats(){
+  const live=matches.filter(isLive).length;
+  const upcoming=matches.filter(isUpcoming).length;
+  const finished=matches.filter(isFinished).length;
+
+  document.getElementById("liveCount").textContent=live;
+  document.getElementById("upcomingCount").textContent=upcoming;
+  document.getElementById("finishedCount").textContent=finished;
+  document.getElementById("totalCount").textContent=matches.length;
+}
+
+/* FEATURED MATCH */
+
+function renderFeatured(){
+  const featured=matches.find(isLive) || matches.find(isUpcoming) || matches[0];
+
+  const container=document.getElementById("featuredMatch");
+
+  if(!featured){
+    container.innerHTML=`<div class="empty-state">No featured match available.</div>`;
+    return;
+  }
+
+  const home=featured.teams?.home || {};
+  const away=featured.teams?.away || {};
+  const score=getScore(featured);
+  const id=getMatchId(featured);
+
+  container.innerHTML=`
+    <div class="featured">
+      <div class="featured-top">
+        <span>${escapeHTML(getLeagueName(featured))}</span>
+        <span class="${isLive(featured)?"status-live":""}">
+          ${escapeHTML(getStatus(featured))}
+        </span>
+      </div>
+
+      <div class="featured-match">
+
+        <div class="featured-team">
+          ${home.logo?`<img src="${safeImage(home.logo)}">`:""}
+          <div>${escapeHTML(home.name||"Home")}</div>
+        </div>
+
+        <div>
+          <div class="featured-score">${score===null?"VS":escapeHTML(score)}</div>
+          <div class="featured-vs">${score===null?escapeHTML(getKickoff(featured)):""}</div>
+        </div>
+
+        <div class="featured-team">
+          ${away.logo?`<img src="${safeImage(away.logo)}">`:""}
+          <div>${escapeHTML(away.name||"Away")}</div>
+        </div>
+
+      </div>
+
+      <div class="featured-bottom">
+        ${escapeHTML(getDateTime(featured))}
+        &nbsp; • &nbsp;
+        <a href="/match.html?id=${encodeURIComponent(id||"")}">OPEN MATCH CENTRE →</a>
+      </div>
+    </div>
+  `;
+}
+
+/* FIXTURES FILTERING */
+
+function renderFixtures(){
+  const search=document.getElementById("searchInput").value.toLowerCase().trim();
+  const filter=document.getElementById("statusFilter").value;
+
+  let list=matches.filter(match=>{
+    const home=match.teams?.home?.name||"";
+    const away=match.teams?.away?.name||"";
+    const league=match.league?.name||"";
+
+    const searchable=(home+" "+away+" "+league).toLowerCase();
+
+    if(search && !searchable.includes(search)) return false;
+
+    if(filter==="live" && !isLive(match)) return false;
+    if(filter==="upcoming" && !isUpcoming(match)) return false;
+    if(filter==="finished" && !isFinished(match)) return false;
+
+    return true;
+  });
+
+  const grid=document.getElementById("fixturesGrid");
+
+  if(!list.length){
+    grid.innerHTML=`
+      <div class="empty-state">
+        No matches found for your search or selected filters.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML=list.map(matchCard).join("");
+}
+
+/* LIVE MATCHES */
+
+function renderLive(){
+  const grid=document.getElementById("liveGrid");
+  const live=matches.filter(isLive);
+
+  if(!live.length){
+    grid.innerHTML=`
+      <div class="empty-state">
+        <div style="font-size:32px">🔴</div>
+        <br>
+        No live matches at the moment.
+        <br><br>
+        Upcoming fixtures will appear in the Fixtures tab.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML=live.map(matchCard).join("");
+}
+
+/* STANDINGS */
+
+async function loadStandings(force=false){
+  if(standingsLoading) return;
+
+  standingsLoading=true;
+
+  const league=document.getElementById("leagueSelect").value;
+  const season=document.getElementById("seasonSelect").value;
+
+  const table=document.getElementById("standingsTable");
+  const message=document.getElementById("standingsMessage");
+
+  const cacheKey=`mbtv_standings_${league}_${season}`;
+
+  if(!force){
+    try{
+      const cached=localStorage.getItem(cacheKey);
+
+      if(cached){
+        const obj=JSON.parse(cached);
+
+        if(Date.now()-obj.time < 3600000){
+          renderStandings(obj.data);
+          table.dataset.loaded="true";
+          standingsLoading=false;
+          return;
+        }
+      }
+    }catch(e){}
+  }
+
+  table.innerHTML=`<div class="loading">Loading league standings...</div>`;
+  message.innerHTML="";
+
+  try{
+    const response=await fetch(
+      `${API}/standings?league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`,
+      {cache:"no-store"}
+    );
+
+    if(!response.ok){
+      throw new Error("Standings request failed");
+    }
+
+    const data=await response.json();
+
+    let standings=data.response?.[0]?.league?.standings?.[0]
+      ||data.standings
+      ||data.table
+      ||[];
+
+    if(!Array.isArray(standings)){
+      standings=[];
+    }
+
+    renderStandings(standings);
+
+    try{
+      localStorage.setItem(cacheKey,JSON.stringify({
+        time:Date.now(),
+        data:standings
+      }));
+    }catch(e){}
+
+    table.dataset.loaded="true";
+
+  }catch(error){
+    console.error(error);
+
+    table.innerHTML=`
+      <div class="empty-state">
+        Unable to load standings.<br><br>
+        Please refresh or choose another league.
+      </div>
+    `;
+
+    message.innerHTML=`<div class="error">Standings could not be loaded.</div>`;
+
+  }finally{
+    standingsLoading=false;
+  }
+}
+
+function renderStandings(standings){
+  const table=document.getElementById("standingsTable");
+
+  if(!standings || !standings.length){
+    table.innerHTML=`<div class="empty-state">No standings available.</div>`;
+    return;
+  }
+
+  table.innerHTML=`
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th style="text-align:left">TEAM</th>
+          <th>MP</th>
+          <th>W</th>
+          <th>D</th>
+          <th>L</th>
+          <th>GD</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${standings.map((row,index)=>{
+          const team=row.team||{};
+          const stats=row.all||{};
+          const points=row.points??0;
+          const position=row.rank??index+1;
+
+          return `
+            <tr>
+              <td class="position">${position}</td>
+
+              <td class="team-cell">
+                <div class="table-team">
+                  ${team.logo?`<img src="${safeImage(team.logo)}" loading="lazy">`:""}
+                  ${escapeHTML(team.name||"Team")}
+                </div>
+              </td>
+
+              <td>${stats.played??0}</td>
+              <td>${stats.win??0}</td>
+              <td>${stats.draw??0}</td>
+              <td>${stats.lose??0}</td>
+              <td>${row.goalsDiff??0}</td>
+              <td class="points">${points}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+/* EVENT LISTENERS */
+
+document.getElementById("datePicker").addEventListener("change",()=>{
+  loadMatches();
+});
+
+document.getElementById("searchInput").addEventListener("input",()=>{
+  renderFixtures();
+});
+
+document.getElementById("statusFilter").addEventListener("change",()=>{
+  renderFixtures();
+});
+
+document.getElementById("leagueSelect").addEventListener("change",()=>{
+  document.getElementById("standingsTable").dataset.loaded="";
+  loadStandings(true);
+});
+
+document.getElementById("seasonSelect").addEventListener("change",()=>{
+  document.getElementById("standingsTable").dataset.loaded="";
+  loadStandings(true);
+});
+
+/* TODAY IN UGANDA */
+
+function getTodayUganda(){
+  const parts=new Intl.DateTimeFormat("en-CA",{
     timeZone:"Africa/Kampala",
     year:"numeric",
     month:"2-digit",
     day:"2-digit"
-  }).format(new Date());
+  }).formatToParts(new Date());
 
+  const year=parts.find(p=>p.type==="year").value;
+  const month=parts.find(p=>p.type==="month").value;
+  const day=parts.find(p=>p.type==="day").value;
+
+  return `${year}-${month}-${day}`;
 }
 
-document.getElementById("date").value = kampalaDate();
+/* START */
 
-
-// RESTORE SETTINGS
-
-try{
-
-  const savedLeague = localStorage.getItem("mbtv_league");
-  const savedSeason = localStorage.getItem("mbtv_season");
-
-  if(savedLeague){
-    document.getElementById("leagueSelect").value = savedLeague;
-  }
-
-  if(savedSeason){
-    document.getElementById("season").value = savedSeason;
-  }
-
-}catch(e){}
-
-
-// DATE CHANGE
-
-document.getElementById("date").addEventListener("change",()=>{
-  loadMatches();
-});
-
-
-// SWITCH TABS
-
-function switchTab(tab,button){
-
-  activeTab = tab;
-
-  document.querySelectorAll("nav button").forEach(b=>{
-    b.classList.remove("active");
-  });
-
-  if(button){
-    button.classList.add("active");
-  }
-
-  document.querySelectorAll(".panel").forEach(p=>{
-    p.classList.remove("active");
-  });
-
-  const panel = document.getElementById(tab);
-
-  if(panel){
-    panel.classList.add("active");
-  }
-
-  if(tab==="standings"){
-    loadStandings();
-  }
-
-  if(tab==="live"){
-    renderLive();
-  }
-
-  if(tab==="player"){
-
-    setTimeout(()=>{
-      document.getElementById("player").scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-      });
-    },100);
-
-  }
-
-  const titles = {
-
-    fixtures:[
-      "Football. Live. Everywhere.",
-      "Fixtures, live scores and football results."
-    ],
-
-    standings:[
-      "League standings.",
-      "Track the race for the title."
-    ],
-
-    live:[
-      "Live Match Centre.",
-      "Follow the action as it happens."
-    ],
-
-    player:[
-      "Watch Live Football.",
-      "Watch football directly on MATCHBLAST TV."
-    ]
-
-  };
-
-  document.getElementById("heroTitle").textContent =
-    titles[tab][0];
-
-  document.getElementById("heroText").textContent =
-    titles[tab][1];
-
-}
-
-
-// MATCH STATUS
-
-function statusOf(f){
-  return f.fixture?.status?.short || "";
-}
-
-function isLive(f){
-
-  return [
-    "1H","2H","HT","ET","BT","P","LIVE"
-  ].includes(statusOf(f));
-
-}
-
-function isFinished(f){
-
-  return [
-    "FT","AET","PEN"
-  ].includes(statusOf(f));
-
-}
-
-function isUpcoming(f){
-  return !isLive(f) && !isFinished(f);
-}
-
-function elapsedOf(f){
-
-  const elapsed = f.fixture?.status?.elapsed;
-
-  if(elapsed===null || elapsed===undefined || elapsed===""){
-    return null;
-  }
-
-  const number = Number(elapsed);
-
-  return Number.isFinite(number) ? number : null;
-
-}
-
-
-// SORT MATCHES
-
-function sortMatches(list){
-
-  return [...list].sort((a,b)=>{
-
-    const aLive = isLive(a);
-    const bLive = isLive(b);
-
-    const aFinished = isFinished(a);
-    const bFinished = isFinished(b);
-
-    // LIVE FIRST
-
-    if(aLive && !bLive) return -1;
-    if(!aLive && bLive) return 1;
-
-    // UPCOMING BEFORE FINISHED
-
-    if(isUpcoming(a) && bFinished) return -1;
-    if(aFinished && isUpcoming(b)) return 1;
-
-    const aDate = new Date(a.fixture?.date || 0).getTime();
-    const bDate = new Date(b.fixture?.date || 0).getTime();
-
-    // UPCOMING: EARLIEST FIRST
-
-    if(isUpcoming(a) && isUpcoming(b)){
-      return aDate-bDate;
-    }
-
-    // LIVE: MOST RECENT MINUTE FIRST
-
-    if(aLive && bLive){
-      return (elapsedOf(b)||0)-(elapsedOf(a)||0);
-    }
-
-    // FINISHED: MOST RECENT FIRST
-
-    return bDate-aDate;
-
-  });
-
-}
-
-
-// LIVE SUMMARY
-
-function renderLiveSummary(){
-
-  const area = document.getElementById("liveSummary");
-
-  if(!area) return;
-
-  const live = fixtures.filter(isLive).length;
-  const upcoming = fixtures.filter(isUpcoming).length;
-  const finished = fixtures.filter(isFinished).length;
-
-  area.innerHTML = `
-
-    <span class="live-dot"></span>
-
-    <span class="summary-pill">
-      <strong>${live}</strong> LIVE
-    </span>
-
-    <span class="summary-pill">
-      <strong>${upcoming}</strong> Upcoming
-    </span>
-
-    <span class="summary-pill">
-      <strong>${finished}</strong> Finished
-    </span>
-
-  `;
-
-}
-
-
-// LOAD FIXTURES
-
-async function loadMatches(silent=false){
-
-  if(loadingMatches) return;
-
-  loadingMatches = true;
-
-  const date = document.getElementById("date").value;
-  const refreshButton = document.getElementById("refreshButton");
-
-  if(!silent){
-
-    document.getElementById("matchStatus").textContent =
-      "Loading fixtures and live scores...";
-
-    if(fixtures.length===0){
-
-      document.getElementById("matches").innerHTML =
-        '<div class="empty">Loading matches...</div>';
-
-      document.getElementById("featuredMatches").innerHTML =
-        '<div class="featured-empty">Loading featured matches...</div>';
-
-    }
-
-  }
-
-  if(refreshButton){
-
-    refreshButton.disabled = true;
-    refreshButton.textContent = "↻ Updating...";
-
-  }
-
-  try{
-
-    const r = await fetch(
-      "/api/fixtures?date="+encodeURIComponent(date),
-      {cache:"no-store"}
-    );
-
-    const d = await r.json();
-
-    if(!r.ok){
-      throw new Error(d.error || "Request failed");
-    }
-
-    if(d.errors && Object.keys(d.errors).length){
-      throw new Error(JSON.stringify(d.errors));
-    }
-
-    fixtures = d.response || [];
-
-    lastUpdateTime = new Date();
-
-    renderMatches();
-    renderLive();
-    renderFeatured();
-    renderLiveSummary();
-
-    const liveCount = fixtures.filter(isLive).length;
-    const upcomingCount = fixtures.filter(isUpcoming).length;
-    const finishedCount = fixtures.filter(isFinished).length;
-
-    document.getElementById("matchStatus").textContent =
-
-      `${fixtures.length} matches · `+
-      `${liveCount} live · `+
-      `${upcomingCount} upcoming · `+
-      `${finishedCount} finished · `+
-      `Kampala time (EAT) · Updated `+
-      lastUpdateTime.toLocaleTimeString("en-UG",{
-        hour:"2-digit",
-        minute:"2-digit",
-        hour12:false
-      });
-
-  }catch(e){
-
-    document.getElementById("matchStatus").textContent =
-      "Football data connection error";
-
-    if(fixtures.length===0){
-
-      document.getElementById("matches").innerHTML =
-        '<div class="empty">'+esc(e.message)+'</div>';
-
-      document.getElementById("featuredMatches").innerHTML =
-        '<div class="featured-empty">Featured matches unavailable. Refresh to try again.</div>';
-
-      document.getElementById("liveMatches").innerHTML =
-        '<div class="empty">Live matches unavailable.</div>';
-
-    }else{
-
-      document.getElementById("matchStatus").textContent =
-        "Update failed · Showing last available scores";
-
-    }
-
-  }finally{
-
-    loadingMatches = false;
-
-    if(refreshButton){
-
-      refreshButton.disabled = false;
-      refreshButton.textContent = "↻ Refresh";
-
-    }
-
-  }
-
-}
-
-
-// FEATURED MATCHES
-
-function renderFeatured(){
-
-  const area = document.getElementById("featuredMatches");
-
-  if(!area) return;
-
-  const live = sortMatches(fixtures.filter(isLive));
-  const upcoming = sortMatches(fixtures.filter(isUpcoming));
-  const finished = sortMatches(fixtures.filter(isFinished));
-
-  const featured = [
-    ...live,
-    ...upcoming,
-    ...finished
-  ].slice(0,3);
-
-  if(!featured.length){
-
-    area.innerHTML =
-      '<div class="featured-empty">No matches available for this date. Select another date to see fixtures.</div>';
-
-    return;
-
-  }
-
-  area.innerHTML = featured.map(matchCard).join("");
-
-}
-
-
-// RENDER FIXTURES
-
-function renderMatches(){
-
-  const search = document.getElementById("search")
-    .value.toLowerCase().trim();
-
-  const filtered = fixtures.filter(f=>{
-
-    const home = f.teams?.home?.name || "";
-    const away = f.teams?.away?.name || "";
-    const league = f.league?.name || "";
-    const country = f.league?.country || "";
-
-    return (
-
-      home.toLowerCase().includes(search) ||
-      away.toLowerCase().includes(search) ||
-      league.toLowerCase().includes(search) ||
-      country.toLowerCase().includes(search)
-
-    );
-
-  });
-
-  const list = sortMatches(filtered);
-
-  if(!list.length){
-
-    document.getElementById("matches").innerHTML =
-      '<div class="empty">No matches found.</div>';
-
-    return;
-
-  }
-
-  document.getElementById("matches").innerHTML =
-    list.map(matchCard).join("");
-
-}
-
-
-// MATCH CARD
-
-function matchCard(f){
-
-  const live = isLive(f);
-  const finished = isFinished(f);
-  const status = statusOf(f);
-  const elapsed = elapsedOf(f);
-
-  let label = "";
-  let badgeClass = "";
-
-  if(live){
-
-    if(status==="HT"){
-      label="HALF TIME";
-      badgeClass="halftime";
-    }
-
-    else if(status==="BT"){
-      label="EXTRA TIME BREAK";
-      badgeClass="halftime";
-    }
-
-    else if(status==="P"){
-      label="PENALTIES";
-      badgeClass="live";
-    }
-
-    else if(elapsed!==null){
-      label="LIVE · "+elapsed+"'";
-      badgeClass="live";
-    }
-
-    else{
-      label="LIVE · "+status;
-      badgeClass="live";
-    }
-
-  }
-
-  else if(finished){
-
-    label = status==="PEN"
-      ? "FT · PENALTIES"
-      : status==="AET"
-        ? "FT · EXTRA TIME"
-        : "FULL TIME";
-
-    badgeClass="finished";
-
-  }
-
-  else{
-
-    label="UPCOMING";
-    badgeClass="upcoming";
-
-  }
-
-
-  const score = live || finished
-
-    ? (f.goals?.home ?? 0)+" - "+
-      (f.goals?.away ?? 0)
-
-    : "VS";
-
-
-  const time = f.fixture?.date
-
-    ? new Date(f.fixture.date).toLocaleTimeString("en-UG",{
-        timeZone:"Africa/Kampala",
-        hour:"2-digit",
-        minute:"2-digit",
-        hour12:false
-      })
-
-    : "--:--";
-
-
-  const matchId = Number(f.fixture?.id || 0);
-
-  const homeLogo = f.teams?.home?.logo || "";
-  const awayLogo = f.teams?.away?.logo || "";
-
-
-  return `
-
-    <div class="card match-card ${live?"is-live":""}"
-         role="button"
-         tabindex="0"
-         onclick="openMatchCentre(${matchId})"
-         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchCentre(${matchId})}">
-
-      <div class="live-card-top">
-
-        <span class="league">
-          ${esc(f.league?.name || "Football")} ·
-          ${esc(f.league?.country || "")}
-        </span>
-
-        ${live?'<span class="live-dot"></span>':""}
-
-      </div>
-
-      <div class="teams">
-
-        <div class="team">
-
-          ${homeLogo?`
-            <img src="${esc(homeLogo)}"
-                 loading="lazy"
-                 onerror="this.style.display='none'">
-          `:""}
-
-          ${esc(f.teams?.home?.name || "Home")}
-
-        </div>
-
-        <div class="score ${live?"live-score":""}">
-          ${score}
-        </div>
-
-        <div class="team">
-
-          ${awayLogo?`
-            <img src="${esc(awayLogo)}"
-                 loading="lazy"
-                 onerror="this.style.display='none'">
-          `:""}
-
-          ${esc(f.teams?.away?.name || "Away")}
-
-        </div>
-
-      </div>
-
-      <div class="time">
-
-        <span class="badge ${badgeClass}">
-          ${esc(label)}
-        </span>
-
-        ${!live&&!finished?`&nbsp; ${time} EAT`:""}
-
-        ${finished?`&nbsp; ${time} EAT`:""}
-
-      </div>
-
-      ${live&&elapsed!==null&&status!=="HT"&&status!=="P"?`
-
-        <div class="time match-minute">
-          ⏱️ Match minute: ${elapsed}'
-        </div>
-
-      `:""}
-
-      <div class="match-link">
-        ⚽ VIEW MATCH CENTRE · EVENTS · STATS ↗
-      </div>
-
-    </div>
-
-  `;
-
-}
-
-
-// OPEN MATCH CENTRE
-
-function openMatchCentre(matchId){
-
-  if(!matchId){
-    alert("Match ID unavailable.");
-    return;
-  }
-
-  window.location.href =
-    "/match.html?id="+encodeURIComponent(matchId);
-
-}
-
-
-// LIVE MATCHES
-
-function renderLive(){
-
-  const list = sortMatches(fixtures.filter(isLive));
-
-  document.getElementById("liveStatus").textContent =
-
-    list.length
-      ? list.length+" live matches · Scores update automatically"
-      : "No live matches right now · Automatically checking";
-
-
-  document.getElementById("liveMatches").innerHTML =
-
-    list.length
-      ? list.map(matchCard).join("")
-      : '<div class="empty">🔴 No live matches right now. Upcoming fixtures are available in Fixtures & Scores.</div>';
-
-}
-
-
-// LOAD STANDINGS
-
-async function loadStandings(force=false){
-
-  if(standingsLoading) return;
-
-  const league = document.getElementById("leagueSelect").value;
-  const season = document.getElementById("season").value;
-
-  const status = document.getElementById("standingsStatus");
-  const area = document.getElementById("tableArea");
-
-  try{
-
-    localStorage.setItem("mbtv_league",league);
-    localStorage.setItem("mbtv_season",season);
-
-  }catch(e){}
-
-
-  const cacheKey = "mbtv_table_"+league+"_"+season;
-  const cacheDuration = 60*60*1000;
-
-
-  // CACHE
-
-  if(!force){
-
-    try{
-
-      const saved = JSON.parse(
-        localStorage.getItem(cacheKey)||"null"
-      );
-
-      if(saved && Date.now()-saved.time<cacheDuration){
-
-        standingsData = saved.teams;
-
-        status.textContent =
-          saved.name+" · "+saved.season+" · Cached";
-
-        renderStandingsTable();
-
-        return;
-
-      }
-
-    }catch(e){}
-
-  }
-
-
-  standingsLoading = true;
-
-  status.textContent="Loading league standings...";
-  area.innerHTML='<div class="empty">Loading table...</div>';
-
-
-  try{
-
-    const r = await fetch(
-
-      "/api/standings?league="+
-      encodeURIComponent(league)+
-      "&season="+
-      encodeURIComponent(season),
-
-      {cache:"no-store"}
-
-    );
-
-    const d = await r.json();
-
-
-    if(!r.ok || (d.errors&&Object.keys(d.errors).length)){
-
-      const errorText = JSON.stringify(d.errors||d);
-
-      if(errorText.toLowerCase().includes("ratelimit")){
-
-        throw new Error(
-          "API request limit reached. Please wait before trying again."
-        );
-
-      }
-
-      throw new Error(errorText);
-
-    }
-
-
-    const groups =
-      d.response?.[0]?.league?.standings||[];
-
-    standingsData = groups.flat();
-
-
-    if(!standingsData.length){
-
-      status.textContent="No standings available.";
-
-      area.innerHTML=
-        '<div class="empty">No league table available for this season.</div>';
-
-      return;
-
-    }
-
-
-    const leagueName=d.response[0].league.name;
-    const seasonName=d.response[0].league.season;
-
-
-    // SAVE CACHE
-
-    try{
-
-      localStorage.setItem(
-
-        cacheKey,
-
-        JSON.stringify({
-          time:Date.now(),
-          teams:standingsData,
-          name:leagueName,
-          season:seasonName
-        })
-
-      );
-
-    }catch(e){}
-
-
-    status.textContent=leagueName+" · "+seasonName;
-
-    renderStandingsTable();
-
-
-  }catch(e){
-
-    status.textContent="Unable to load standings";
-
-    area.innerHTML=
-      '<div class="empty">'+esc(e.message)+'</div>';
-
-  }finally{
-
-    standingsLoading=false;
-
-  }
-
-}
-
-
-// RENDER STANDINGS
-
-function renderStandingsTable(){
-
-  const area=document.getElementById("tableArea");
-
-  area.innerHTML=`
-
-    <div class="table-wrap">
-
-      <table>
-
-        <thead>
-
-          <tr>
-            <th>#</th>
-            <th>TEAM</th>
-            <th>MP</th>
-            <th>W</th>
-            <th>D</th>
-            <th>L</th>
-            <th>GF</th>
-            <th>GA</th>
-            <th>GD</th>
-            <th>PTS</th>
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          ${standingsData.map(t=>`
-
-            <tr>
-
-              <td class="rank">${t.rank}</td>
-
-              <td>
-
-                <div class="club">
-
-                  <img src="${esc(t.team?.logo||"")}"
-                       loading="lazy"
-                       onerror="this.style.display='none'">
-
-                  ${esc(t.team?.name||"")}
-
-                </div>
-
-              </td>
-
-              <td>${t.all?.played??0}</td>
-              <td>${t.all?.win??0}</td>
-              <td>${t.all?.draw??0}</td>
-              <td>${t.all?.lose??0}</td>
-              <td>${t.all?.goals?.for??0}</td>
-              <td>${t.all?.goals?.against??0}</td>
-              <td>${t.goalsDiff??0}</td>
-              <td class="points">${t.points??0}</td>
-
-            </tr>
-
-          `).join("")}
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-  `;
-
-}
-
-
-// HTML ESCAPE
-
-function esc(v){
-
-  return String(v??"").replace(/[&<>"']/g,c=>({
-
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-
-  }[c]));
-
-}
-
-
-// INITIAL LOAD
+document.getElementById("datePicker").value=getTodayUganda();
 
 loadMatches();
 
-
-// AUTO REFRESH EVERY 60 SECONDS
+/* AUTO REFRESH */
 
 setInterval(()=>{
   loadMatches(true);
 },60000);
-
-</script>
-
-</body>
-</html>
-
-  color:white
-}
-
-nav button:last-child{
-  background:#d4af37;
-  color:#08111f
-}
-
-nav button:last-child.active{
-  background:#168cff;
-  color:white
-}
-
-main{
-  max-width:1100px;
-  margin:auto;
-  padding:18px
-}
-
-/* HERO */
-
-.hero{
-  position:relative;
-  overflow:hidden;
-  padding:30px 25px;
-  border-radius:18px;
-  background:
-    radial-gradient(circle at 90% 15%,rgba(22,140,255,.28),transparent 35%),
-    linear-gradient(130deg,#112648,#101727 65%,#351a2a);
-  border:1px solid #263e5e;
-  margin-bottom:20px;
-  box-shadow:0 14px 35px rgba(0,0,0,.22)
-}
-
-.hero:after{
-  content:"⚽";
-  position:absolute;
-  right:20px;
-  bottom:-25px;
-  font-size:120px;
-  opacity:.08;
-  pointer-events:none
-}
-
-.hero h1{
-  font-size:clamp(25px,5vw,36px);
-  letter-spacing:-.5px;
-  margin:0 0 10px
-}
-
-.hero p{
-  color:#b6c6db;
-  margin:0;
-  max-width:620px;
-  line-height:1.5
-}
-
-.hero-actions{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:18px;
-  position:relative;
-  z-index:2
-}
-
-.hero-actions button{
-  border:0;
-  display:inline-block;
-  padding:12px 17px;
-  border-radius:10px;
-  font-weight:800;
-  cursor:pointer;
-  background:#168cff;
-  color:#fff
-}
-
-.hero-actions button.secondary{
-  background:#d4af37;
-  color:#08111f
-}
-
-/* LIVE SUMMARY */
-
-.live-summary{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:16px;
-  font-size:12px;
-  color:#bdcce0
-}
-
-.live-dot{
-  width:9px;
-  height:9px;
-  background:#e52845;
-  border-radius:50%;
-  display:inline-block;
-  animation:pulse 1.3s infinite
-}
-
-.summary-pill{
-  background:#101c30;
-  border:1px solid #2a3d59;
-  padding:6px 10px;
-  border-radius:20px
-}
-
-.summary-pill strong{color:#fff}
-
-/* SECTION HEADERS */
-
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:18px 0 12px
-}
-
-.section-head h2{
-  margin:0;
-  font-size:19px
-}
-
-.section-head small{color:var(--muted)}
-
-/* FEATURED MATCHES */
-
-.featured-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:12px;
-  margin-bottom:20px
-}
-
-.featured-empty{
-  border:1px dashed #2b405e;
-  border-radius:12px;
-  padding:17px;
-  color:#9fb3cd;
-  grid-column:1/-1
-}
-
-/* CONTROLS */
-
-.controls{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin:18px 0
-}
-
-input,select{
-  background:#121e30;
-  color:#fff;
-  border:1px solid #2a3d59;
-  border-radius:9px;
-  padding:12px;
-  font-size:15px
-}
-
-input[type=date]{
-  flex:1;
-  min-width:150px
-}
-
-#search{
-  flex:2;
-  min-width:150px
-}
-
-.btn{background:#168cff}
-
-.btn:disabled{
-  opacity:.6;
-  cursor:wait
-}
-
-.status{
-  font-size:12px;
-  color:#aabbd0;
-  margin:10px 0 16px
-}
-
-/* MATCH GRID */
-
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:13px
-}
-
-.card{
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:13px;
-  padding:15px;
-  transition:transform .16s,border-color .16s,box-shadow .16s
-}
-
-.card:hover{
-  transform:translateY(-2px);
-  border-color:#3b77b5;
-  box-shadow:0 8px 25px rgba(0,0,0,.18)
-}
-
-.match-card{
-  cursor:pointer;
-  position:relative
-}
-
-.match-card:active{
-  transform:scale(.985)
-}
-
-/* LIVE MATCH CARD */
-
-.match-card.is-live{
-  border-color:#79283a;
-  background:
-    linear-gradient(145deg,rgba(229,40,69,.08),transparent 55%),
-    #111b2c
-}
-
-.match-card.is-live:hover{
-  border-color:#e52845;
-  box-shadow:0 8px 25px rgba(229,40,69,.13)
-}
-
-.live-card-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:10px
-}
-
-.league{
-  font-size:12px;
-  color:#91a8c7;
-  margin-bottom:12px
-}
-
-.teams{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px
-}
-
-.team{
-  width:40%;
-  text-align:center;
-  font-weight:bold;
-  font-size:14px
-}
-
-.team img{
-  width:38px;
-  height:38px;
-  object-fit:contain;
-  display:block;
-  margin:0 auto 8px
-}
-
-.score{
-  text-align:center;
-  font-size:23px;
-  font-weight:900;
-  min-width:60px
-}
-
-.score.live-score{
-  color:#fff
-}
-
-.time{
-  font-size:12px;
-  color:#b3c4d9;
-  text-align:center;
-  margin-top:9px
-}
-
-.badge{
-  display:inline-block;
-  padding:4px 8px;
-  border-radius:6px;
-  font-size:10px;
-  font-weight:bold;
-  background:#293850;
-  color:#cbd8e9
-}
-
-.badge.live{
-  background:#d62442;
-  color:#fff;
-  animation:pulse 1.5s infinite
-}
-
-.badge.finished{
-  background:#25394c;
-  color:#b7c7d8
-}
-
-.badge.upcoming{
-  background:#1a3857;
-  color:#8ec9ff
-}
-
-.badge.halftime{
-  background:#8b5d19;
-  color:#ffe3a3
-}
-
-.match-minute{
-  color:#ff7187;
-  font-weight:bold;
-  font-size:12px
-}
-
-.match-link{
-  text-align:center;
-  font-size:12px;
-  color:#d4af37;
-  margin-top:12px;
-  font-weight:bold;
-  padding-top:10px;
-  border-top:1px solid #24344b
-}
-
-.match-card:hover .match-link{
-  color:#42b0ff
-}
-
-@keyframes pulse{
-  50%{opacity:.55}
-}
-
-.empty{
-  background:#111b2c;
-  border-radius:12px;
-  padding:25px;
-  text-align:center;
-  color:#b8c6d8
-}
-
-/* TABS */
-
-.panel{display:none}
-.panel.active{display:block}
-
-/* STANDINGS */
-
-.table-wrap{
-  overflow-x:auto;
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:12px
-}
-
-table{
-  border-collapse:collapse;
-  width:100%;
-  min-width:600px
-}
-
-th,td{
-  padding:12px 9px;
-  text-align:center;
-  border-bottom:1px solid #24344b;
-  font-size:13px
-}
-
-th{
-  color:#9fb5d1;
-  background:#17253a;
-  font-size:11px
-}
-
-td:nth-child(2),th:nth-child(2){text-align:left}
-
-.rank{
-  font-weight:bold;
-  color:#69b9ff
-}
-
-.club{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  text-align:left
-}
-
-.club img{
-  width:24px;
-  height:24px;
-  object-fit:contain
-}
-
-.points{
-  font-weight:900;
-  color:#fff
-}
-
-/* LIVE PLAYER */
-
-.player-container{
-  background:#111b2c;
-  border:1px solid #d4af37;
-  border-radius:12px;
-  overflow:hidden
-}
-
-.player-container iframe{
-  display:block;
-  width:100%;
-  height:850px;
-  border:0;
-  background:#080d19
-}
-
-.player-actions{
-  padding:15px;
-  background:#111b2c;
-  text-align:center;
-  border-top:1px solid #24344b
-}
-
-.player-actions a{
-  display:inline-block;
-  background:#d4af37;
-  color:#08111f;
-  padding:13px 18px;
-  border-radius:9px;
-  font-weight:bold;
-  text-decoration:none
-}
-
-.player-actions a:active{transform:scale(.98)}
-
-#player{scroll-margin-top:15px}
-
-/* FOOTER */
-
-footer{
-  text-align:center;
-  padding:25px;
-  color:#71849f;
-  font-size:12px
-}
-
-/* MOBILE */
-
-@media(max-width:600px){
-
-  main{padding:12px}
-
-  header{padding:13px}
-
-  .brand{font-size:23px}
-
-  .hero{padding:20px}
-
-  .hero h1{font-size:23px}
-
-  .hero-actions button{
-    flex:1;
-    text-align:center
-  }
-
-  .section-head{
-    align-items:flex-start;
-    flex-direction:column
-  }
-
-  nav button{
-    flex:1 1 calc(50% - 8px);
-    text-align:center;
-    padding:12px 8px;
-    font-size:13px
-  }
-
-  .player-container iframe{height:800px}
-
-  .grid{grid-template-columns:1fr}
-
-  .featured-grid{grid-template-columns:1fr}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<div class="wrap">
-
-<div class="brand">MATCH<span>BLAST</span> TV ⚽</div>
-<div class="tag">FEEL EVERY MATCH.</div>
-
-<nav>
-<button class="active" onclick="switchTab('fixtures',this)">Fixtures & Scores</button>
-<button onclick="switchTab('standings',this)">🏆 Standings</button>
-<button onclick="switchTab('live',this)">🔴 Live Matches</button>
-<button onclick="switchTab('player',this)">📺 WATCH LIVE</button>
-</nav>
-
-</div>
-</header>
-
-<main>
-
-<section class="hero">
-<h1 id="heroTitle">Football. Live. Everywhere.</h1>
-<p id="heroText">Fixtures, live scores and football results from around the world.</p>
-
-<div class="hero-actions">
-<button onclick="switchTab('fixtures',document.querySelector('nav button'))">
-⚽ Browse Matches
-</button>
-
-<button class="secondary"
-onclick="switchTab('player',document.querySelectorAll('nav button')[3])">
-📺 Watch Live
-</button>
-</div>
-
-<div class="live-summary" id="liveSummary">
-<span class="live-dot"></span>
-<span>Checking live football...</span>
-</div>
-
-</section>
-
-<!-- FIXTURES -->
-
-<section class="panel active" id="fixtures">
-
-<div class="section-head">
-<h2>⭐ Featured Matches</h2>
-<small>Live matches appear first</small>
-</div>
-
-<div class="featured-grid" id="featuredMatches">
-<div class="featured-empty">Loading featured matches...</div>
-</div>
-
-<div class="controls">
-<input type="date" id="date">
-<input id="search" placeholder="Search team or league..." oninput="renderMatches()">
-<button class="btn" id="refreshButton" onclick="loadMatches()">↻ Refresh</button>
-</div>
-
-<div class="status" id="matchStatus">Loading fixtures...</div>
-<div class="grid" id="matches"></div>
-
-</section>
-
-<!-- STANDINGS -->
-
-<section class="panel" id="standings">
-
-<div class="controls">
-
-<select id="leagueSelect" onchange="loadStandings()">
-<option value="39">🇬🇧 Premier League</option>
-<option value="140">🇪🇸 La Liga</option>
-<option value="135">🇮🇹 Serie A</option>
-<option value="78">🇩🇪 Bundesliga</option>
-<option value="61">🇫🇷 Ligue 1</option>
-<option value="2">🏆 UEFA Champions League</option>
-<option value="88">🇳🇱 Eredivisie</option>
-<option value="94">🇵🇹 Primeira Liga</option>
-<option value="179">🇺🇬 Uganda Premier League</option>
-</select>
-
-<select id="season" onchange="loadStandings()">
-<option value="2024">2024 Season</option>
-<option value="2023">2023 Season</option>
-<option value="2022">2022 Season</option>
-</select>
-
-<button class="btn" onclick="loadStandings(true)">↻ Refresh</button>
-
-</div>
-
-<div class="status" id="standingsStatus">Select a league to view standings.</div>
-<div id="tableArea"></div>
-
-</section>
-
-<!-- LIVE MATCHES -->
-
-<section class="panel" id="live">
-
-<div class="section-head">
-<h2>🔴 Live Match Centre</h2>
-<small>Automatically refreshed</small>
-</div>
-
-<div class="status" id="liveStatus">Checking live matches...</div>
-<div class="grid" id="liveMatches"></div>
-
-</section>
-
-<!-- LIVE PLAYER -->
-
-<section class="panel" id="player">
-
-<div class="hero">
-<h1>📺 MATCHBLAST LIVE TV</h1>
-<p>Watch football directly inside MATCHBLAST TV.</p>
-</div>
-
-<div class="player-container">
-
-<iframe
-id="livePlayerFrame"
-title="MATCHBLAST Live TV"
-src="/live.html"
-allow="autoplay; fullscreen; picture-in-picture"
-allowfullscreen>
-</iframe>
-
-<div class="player-actions">
-
-<a href="/live.html" target="_blank" rel="noopener">
-OPEN PLAYER IN FULL SCREEN ↗
-</a>
-
-</div>
-
-</div>
-
-</section>
-
-</main>
-
-<footer>
-MATCHBLAST TV · FEEL EVERY MATCH · Football data powered by API-Football
-</footer>
-
-<script>
-
-let fixtures = [];
-let standingsData = [];
-let activeTab = "fixtures";
-let loadingMatches = false;
-let lastUpdateTime = null;
-
-function kampalaDate() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Kampala",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-}
-
-document.getElementById("date").value = kampalaDate();
-
-// Restore saved league and season
-try {
-  const savedLeague = localStorage.getItem("mbtv_league");
-  const savedSeason = localStorage.getItem("mbtv_season");
-
-  if (savedLeague) {
-    document.getElementById("leagueSelect").value = savedLeague;
-  }
-
-  if (savedSeason) {
-    document.getElementById("season").value = savedSeason;
-  }
-} catch (e) {}
-
-document.getElementById("date").addEventListener("change", loadMatches);
-
-
-// SWITCH TABS
-
-function switchTab(tab, button) {
-
-  activeTab = tab;
-
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.remove("active");
-  });
-
-  if(button){
-    button.classList.add("active");
-  }
-
-  document.querySelectorAll(".panel").forEach(p => {
-    p.classList.remove("active");
-  });
-
-  document.getElementById(tab).classList.add("active");
-
-  if (tab === "standings") {
-    loadStandings();
-  }
-
-  if (tab === "live") {
-    renderLive();
-  }
-
-  if (tab === "player") {
-    setTimeout(() => {
-      document.getElementById("player").scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-      });
-    },100);
-  }
-
-  const titles = {
-    fixtures: [
-      "Football. Live. Everywhere.",
-      "Fixtures, live scores and football results."
-    ],
-
-    standings: [
-      "League standings.",
-      "Track the race for the title."
-    ],
-
-    live: [
-      "Live Match Centre.",
-      "Follow the action as it happens."
-    ],
-
-    player: [
-      "Watch Live Football.",
-      "Watch football directly on MATCHBLAST TV."
-    ]
-  };
-
-  document.getElementById("heroTitle").textContent =
-    titles[tab][0];
-
-  document.getElementById("heroText").textContent =
-    titles[tab][1];
-}
-
-
-// MATCH STATUS
-
-function statusOf(f) {
-  return f.fixture?.status?.short || "";
-}
-
-function isLive(f) {
-  return ["1H","2H","HT","ET","BT","P","LIVE"].includes(statusOf(f));
-}
-
-function isFinished(f) {
-  return ["FT","AET","PEN"].includes(statusOf(f));
-}
-
-function isUpcoming(f) {
-  return !isLive(f) && !isFinished(f);
-}
-
-function elapsedOf(f) {
-  const elapsed = f.fixture?.status?.elapsed;
-
-  if (elapsed === null || elapsed === undefined || elapsed === "") {
-    return null;
-  }
-
-  const number = Number(elapsed);
-
-  return Number.isFinite(number) ? number : null;
-}
-
-
-// SORT MATCHES
-// Live first, upcoming second, finished last
-
-function sortMatches(list) {
-
-  return [...list].sort((a,b) => {
-
-    const aLive = isLive(a);
-    const bLive = isLive(b);
-
-    const aFinished = isFinished(a);
-    const bFinished = isFinished(b);
-
-    // Live games first
-    if (aLive && !bLive) return -1;
-    if (!aLive && bLive) return 1;
-
-    // Upcoming matches before finished
-    if (isUpcoming(a) && bFinished) return -1;
-    if (aFinished && isUpcoming(b)) return 1;
-
-    // Among upcoming, earliest kickoff first
-    const aDate = new Date(a.fixture?.date || 0).getTime();
-    const bDate = new Date(b.fixture?.date || 0).getTime();
-
-    if (isUpcoming(a) && isUpcoming(b)) {
-      return aDate - bDate;
-    }
-
-    // Among live games, elapsed minutes descending
-    if (aLive && bLive) {
-      return (elapsedOf(b) || 0) - (elapsedOf(a) || 0);
-    }
-
-    // Finished: latest first
-    return bDate - aDate;
-  });
-}
-
-
-// LIVE SUMMARY
-
-function renderLiveSummary() {
-
-  const area = document.getElementById("liveSummary");
-
-  if (!area) return;
-
-  const live = fixtures.filter(isLive).length;
-  const upcoming = fixtures.filter(isUpcoming).length;
-  const finished = fixtures.filter(isFinished).length;
-
-  area.innerHTML = `
-    <span class="live-dot"></span>
-
-    <span class="summary-pill">
-      <strong>${live}</strong> LIVE
-    </span>
-
-    <span class="summary-pill">
-      <strong>${upcoming}</strong> Upcoming
-    </span>
-
-    <span class="summary-pill">
-      <strong>${finished}</strong> Finished
-    </span>
-  `;
-}
-
-
-// LOAD FIXTURES
-
-async function loadMatches(silent = false) {
-
-  if (loadingMatches) return;
-
-  loadingMatches = true;
-
-  const date = document.getElementById("date").value;
-  const refreshButton = document.getElementById("refreshButton");
-
-  if (!silent) {
-
-    document.getElementById("matchStatus").textContent =
-      "Loading fixtures and live scores...";
-
-    if (fixtures.length === 0) {
-      document.getElementById("matches").innerHTML =
-        '<div class="empty">Loading matches...</div>';
-
-      document.getElementById("featuredMatches").innerHTML =
-        '<div class="featured-empty">Loading featured matches...</div>';
-    }
-  }
-
-  if (refreshButton) {
-    refreshButton.disabled = true;
-    refreshButton.textContent = "↻ Updating...";
-  }
-
-  try {
-
-    const r = await fetch(
-      "/api/fixtures?date=" + encodeURIComponent(date),
-      {
-        cache:"no-store"
-      }
-    );
-
-    const d = await r.json();
-
-    if (!r.ok) {
-      throw new Error(d.error || "Request failed");
-    }
-
-    if (d.errors && Object.keys(d.errors).length) {
-      throw new Error(JSON.stringify(d.errors));
-    }
-
-    fixtures = d.response || [];
-
-    lastUpdateTime = new Date();
-
-    renderMatches();
-    renderLive();
-    renderFeatured();
-    renderLiveSummary();
-
-    const liveCount = fixtures.filter(isLive).length;
-    const upcomingCount = fixtures.filter(isUpcoming).length;
-    const finishedCount = fixtures.filter(isFinished).length;
-
-    document.getElementById("matchStatus").textContent =
-      `${fixtures.length} matches · ${liveCount} live · ${upcomingCount} upcoming · ${finishedCount} finished · Kampala time (EAT) · Updated ${lastUpdateTime.toLocaleTimeString("en-UG",{hour:"2-digit",minute:"2-digit",hour12:false})}`;
-
-  } catch (e) {
-
-    document.getElementById("matchStatus").textContent =
-      "Football data connection error";
-
-    if (fixtures.length === 0) {
-
-      document.getElementById("matches").innerHTML =
-        '<div class="empty">' + esc(e.message) + '</div>';
-
-      document.getElementById("featuredMatches").innerHTML =
-        '<div class="featured-empty">Featured matches unavailable. Refresh to try again.</div>';
-
-      document.getElementById("liveMatches").innerHTML =
-        '<div class="empty">Live matches unavailable.</div>';
-
-    } else {
-
-      document.getElementById("matchStatus").textContent =
-        "Update failed · Showing last available scores";
-
-    }
-
-  } finally {
-
-    loadingMatches = false;
-
-    if (refreshButton) {
-      refreshButton.disabled = false;
-      refreshButton.textContent = "↻ Refresh";
-    }
-  }
-}
-
-
-// FEATURED MATCHES
-
-function renderFeatured() {
-
-  const area = document.getElementById("featuredMatches");
-
-  if (!area) return;
-
-  // Live games first
-  const live = sortMatches(fixtures.filter(isLive));
-
-  // Upcoming matches sorted by kickoff
-  const upcoming = sortMatches(fixtures.filter(isUpcoming));
-
-  // Finished matches after live/upcoming
-  const finished = sortMatches(fixtures.filter(isFinished));
-
-  const featured = [
-    ...live,
-    ...upcoming,
-    ...finished
-  ].slice(0,3);
-
-  if (!featured.length) {
-
-    area.innerHTML =
-      '<div class="featured-empty">No matches available for this date. Select another date to see fixtures.</div>';
-
-    return;
-  }
-
-  area.innerHTML = featured.map(matchCard).join("");
-}
-
-
-// RENDER FIXTURES
-
-function renderMatches() {
-
-  const search = document.getElementById("search")
-    .value.toLowerCase().trim();
-
-  const filtered = fixtures.filter(f => {
-
-    const home = f.teams?.home?.name || "";
-    const away = f.teams?.away?.name || "";
-    const league = f.league?.name || "";
-    const country = f.league?.country || "";
-
-    return (
-      home.toLowerCase().includes(search) ||
-      away.toLowerCase().includes(search) ||
-      league.toLowerCase().includes(search) ||
-      country.toLowerCase().includes(search)
-    );
-  });
-
-  // Automatically move live games to the top
-  const list = sortMatches(filtered);
-
-  if (!list.length) {
-
-    document.getElementById("matches").innerHTML =
-      '<div class="empty">No matches found.</div>';
-
-    return;
-  }
-
-  document.getElementById("matches").innerHTML =
-    list.map(matchCard).join("");
-}
-
-
-// MATCH CARD
-
-function matchCard(f) {
-
-  const live = isLive(f);
-  const finished = isFinished(f);
-  const status = statusOf(f);
-  const elapsed = elapsedOf(f);
-
-  let label = "";
-  let badgeClass = "";
-
-  if (live) {
-
-    if (status === "HT") {
-      label = "HALF TIME";
-      badgeClass = "halftime";
-    }
-
-    else if (status === "BT") {
-      label = "EXTRA TIME BREAK";
-      badgeClass = "halftime";
-    }
-
-    else if (status === "P") {
-      label = "PENALTIES";
-      badgeClass = "live";
-    }
-
-    else if (elapsed !== null) {
-      label = "LIVE · " + elapsed + "'";
-      badgeClass = "live";
-    }
-
-    else {
-      label = "LIVE · " + status;
-      badgeClass = "live";
-    }
-
-  }
-
-  else if (finished) {
-
-    label = status === "PEN"
-      ? "FT · PENALTIES"
-      : status === "AET"
-        ? "FT · EXTRA TIME"
-        : "FULL TIME";
-
-    badgeClass = "finished";
-
-  }
-
-  else {
-
-    label = "UPCOMING";
-    badgeClass = "upcoming";
-  }
-
-
-  const score = live || finished
-    ? (f.goals?.home ?? 0) + " - " +
-      (f.goals?.away ?? 0)
-    : "VS";
-
-  const time = f.fixture?.date
-    ? new Date(f.fixture.date).toLocaleTimeString("en-UG", {
-        timeZone: "Africa/Kampala",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      })
-    : "--:--";
-
-  const matchId = Number(f.fixture?.id || 0);
-
-  const homeLogo = f.teams?.home?.logo || "";
-  const awayLogo = f.teams?.away?.logo || "";
-
-  return `
-    <div class="card match-card ${live ? "is-live" : ""}"
-         role="button"
-         tabindex="0"
-         onclick="openMatchCentre(${matchId})"
-         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchCentre(${matchId})}">
-
-      <div class="live-card-top">
-
-        <span class="league">
-          ${esc(f.league?.name || "Football")} · ${esc(f.league?.country || "")}
-        </span>
-
-        ${live ? '<span class="live-dot"></span>' : ""}
-
-      </div>
-
-      <div class="teams">
-
-        <div class="team">
-          ${homeLogo ? `
-            <img src="${esc(homeLogo)}"
-                 loading="lazy"
-                 onerror="this.style.display='none'">
-          ` : ""}
-
-          ${esc(f.teams?.home?.name || "Home")}
-        </div>
-
-        <div class="score ${live ? "live-score" : ""}">
-          ${score}
-        </div>
-
-        <div class="team">
-          ${awayLogo ? `
-            <img src="${esc(awayLogo)}"
-                 loading="lazy"
-                 onerror="this.style.display='none'">
-          ` : ""}
-
-          ${esc(f.teams?.away?.name || "Away")}
-        </div>
-
-      </div>
-
-      <div class="time">
-
-        <span class="badge ${badgeClass}">
-          ${esc(label)}
-        </span>
-
-        ${!live && !finished ? `&nbsp; ${time} EAT` : ""}
-
-        ${finished ? `&nbsp; ${time} EAT` : ""}
-
-      </div>
-
-      ${live && elapsed !== null && status !== "HT" && status !== "P" ? `
-        <div class="time match-minute">
-          ⏱️ Match minute: ${elapsed}'
-        </div>
-      ` : ""}
-
-      <div class="match-link">
-        ⚽ VIEW MATCH CENTRE · EVENTS · STATS ↗
-      </div>
-
-    </div>
-  `;
-}
-
-
-// OPEN MATCH CENTRE
-
-function openMatchCentre(matchId) {
-
-  if (!matchId) {
-    alert("Match ID unavailable.");
-    return;
-  }
-
-  window.location.href =
-    "/match.html?id=" + encodeURIComponent(matchId);
-}
-
-
-// LIVE MATCHES
-
-function renderLive() {
-
-  const list = sortMatches(fixtures.filter(isLive));
-
-  document.getElementById("liveStatus").textContent =
-    list.length
-      ? list.length + " live matches · Scores update automatically"
-      : "No live matches right now · Automatically checking";
-
-  document.getElementById("liveMatches").innerHTML =
-    list.length
-      ? list.map(matchCard).join("")
-      : '<div class="empty">🔴 No live matches right now. Upcoming fixtures are available in Fixtures & Scores.</div>';
-}
-
-
-// LOAD STANDINGS
-
-async function loadStandings(force = false) {
-
-  const league = document.getElementById("leagueSelect").value;
-  const season = document.getElementById("season").value;
-
-  const status = document.getElementById("standingsStatus");
-  const area = document.getElementById("tableArea");
-
-  try {
-    localStorage.setItem("mbtv_league", league);
-    localStorage.setItem("mbtv_season", season);
-  } catch (e) {}
-
-  const cacheKey = "mbtv_table_" + league + "_" + season;
-  const cacheDuration = 60 * 60 * 1000;
-
-  // LOAD CACHE
-
-  if (!force) {
-
-    try {
-
-      const saved = JSON.parse(
-        localStorage.getItem(cacheKey) || "null"
-      );
-
-      if (saved && Date.now() - saved.time < cacheDuration) {
-
-        standingsData = saved.teams;
-
-        status.textContent =
-          saved.name + " · " + saved.season + " · Cached";
-
-        renderStandingsTable();
-
-        return;
-      }
-
-    } catch (e) {}
-  }
-
-  status.textContent = "Loading league standings...";
-  area.innerHTML = '<div class="empty">Loading table...</div>';
-
-  try {
-
-    const r = await fetch(
-      "/api/standings?league=" + encodeURIComponent(league) +
-      "&season=" + encodeURIComponent(season)
-    );
-
-    const d = await r.json();
-
-    if (!r.ok || (d.errors && Object.keys(d.errors).length)) {
-
-      const errorText = JSON.stringify(d.errors || d);
-
-      if (errorText.toLowerCase().includes("ratelimit")) {
-        throw new Error(
-          "API request limit reached. Please wait before trying again."
-        );
-      }
-
-      throw new Error(errorText);
-    }
-
-    const groups = d.response?.[0]?.league?.standings || [];
-
-    standingsData = groups.flat();
-
-    if (!standingsData.length) {
-
-      status.textContent = "No standings available.";
-
-      area.innerHTML =
-        '<div class="empty">No league table available for this season.</div>';
-
-      return;
-    }
-
-    const leagueName = d.response[0].league.name;
-    const seasonName = d.response[0].league.season;
-
-    // SAVE CACHE
-
-    try {
-
-      localStorage.setItem(
-        cacheKey,
-        JSON.stringify({
-          time: Date.now(),
-          teams: standingsData,
-          name: leagueName,
-          season: seasonName
-        })
-      );
-
-    } catch (e) {}
-
-    status.textContent =
-      leagueName + " · " + seasonName;
-
-    renderStandingsTable();
-
-  } catch (e) {
-
-    status.textContent = "Unable to load standings";
-
-    area.innerHTML =
-      '<div class="empty">' + esc(e.message) + '</div>';
-  }
-}
-
-
-// RENDER TABLE
-
-function renderStandingsTable() {
-
-  const area = document.getElementById("tableArea");
-
-  area.innerHTML = `
-    <div class="table-wrap">
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>TEAM</th>
-            <th>MP</th>
-            <th>W</th>
-            <th>D</th>
-            <th>L</th>
-            <th>GF</th>
-            <th>GA</th>
-            <th>GD</th>
-            <th>PTS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          ${standingsData.map(t => `
-            <tr>
-
-              <td class="rank">${t.rank}</td>
-
-              <td>
-                <div class="club">
-
-                  <img src="${esc(t.team?.logo || "")}"
-                       onerror="this.style.display='none'">
-
-                  ${esc(t.team?.name || "")}
-
-                </div>
-              </td>
-
-              <td>${t.all?.played ?? 0}</td>
-              <td>${t.all?.win ?? 0}</td>
-              <td>${t.all?.draw ?? 0}</td>
-              <td>${t.all?.lose ?? 0}</td>
-              <td>${t.all?.goals?.for ?? 0}</td>
-              <td>${t.all?.goals?.against ?? 0}</td>
-              <td>${t.goalsDiff ?? 0}</td>
-              <td class="points">${t.points ?? 0}</td>
-
-            </tr>
-          `).join("")}
-
-        </tbody>
-      </table>
-
-    </div>
-  `;
-}
-
-
-// ESCAPE HTML
-
-function esc(v) {
-
-  return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-
-// INITIAL LOAD
-
-loadMatches();
-
-// Refresh live scores and fixtures every 60 seconds
-setInterval(() => {
-  loadMatches(true);
-}, 60000);
-
-</script>
-
-</body>
-</html>
-
-nav button{flex:1 1 auto}
-
-nav button.active{
-  background:#168cff;
-  color:white
-}
-
-nav button:last-child{
-  background:#d4af37;
-  color:#08111f
-}
-
-nav button:last-child.active{
-  background:#168cff;
-  color:white
-}
-
-main{
-  max-width:1100px;
-  margin:auto;
-  padding:18px
-}
-
-/* HERO */
-.hero{
-  position:relative;
-  overflow:hidden;
-  padding:30px 25px;
-  border-radius:18px;
-  background:
-    radial-gradient(circle at 90% 15%,rgba(22,140,255,.28),transparent 35%),
-    linear-gradient(130deg,#112648,#101727 65%,#351a2a);
-  border:1px solid #263e5e;
-  margin-bottom:20px;
-  box-shadow:0 14px 35px rgba(0,0,0,.22)
-}
-
-.hero:after{
-  content:"⚽";
-  position:absolute;
-  right:20px;
-  bottom:-25px;
-  font-size:120px;
-  opacity:.08;
-  pointer-events:none
-}
-
-.hero h1{
-  font-size:clamp(25px,5vw,36px);
-  letter-spacing:-.5px;
-  margin:0 0 10px
-}
-
-.hero p{
-  color:#b6c6db;
-  margin:0;
-  max-width:620px;
-  line-height:1.5
-}
-
-.hero-actions{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:18px;
-  position:relative;
-  z-index:2
-}
-
-.hero-actions button{
-  border:0;
-  display:inline-block;
-  padding:12px 17px;
-  border-radius:10px;
-  font-weight:800;
-  cursor:pointer;
-  background:#168cff;
-  color:#fff
-}
-
-.hero-actions button.secondary{
-  background:#d4af37;
-  color:#08111f
-}
-
-/* SECTION HEADERS */
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:18px 0 12px
-}
-
-.section-head h2{
-  margin:0;
-  font-size:19px
-}
-
-.section-head small{color:var(--muted)}
-
-/* FEATURED MATCHES */
-.featured-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:12px;
-  margin-bottom:20px
-}
-
-.featured-empty{
-  border:1px dashed #2b405e;
-  border-radius:12px;
-  padding:17px;
-  color:#9fb3cd;
-  grid-column:1/-1
-}
-
-/* CONTROLS */
-.controls{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin:18px 0
-}
-
-input,select{
-  background:#121e30;
-  color:#fff;
-  border:1px solid #2a3d59;
-  border-radius:9px;
-  padding:12px;
-  font-size:15px
-}
-
-input[type=date]{
-  flex:1;
-  min-width:150px
-}
-
-#search{
-  flex:2;
-  min-width:150px
-}
-
-.btn{background:#168cff}
-
-.status{
-  font-size:12px;
-  color:#aabbd0;
-  margin:10px 0 16px
-}
-
-/* MATCH GRID */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:13px
-}
-
-.card{
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:13px;
-  padding:15px;
-  transition:transform .16s,border-color .16s,box-shadow .16s
-}
-
-.card:hover{
-  transform:translateY(-2px);
-  border-color:#3b77b5;
-  box-shadow:0 8px 25px rgba(0,0,0,.18)
-}
-
-.match-card{
-  cursor:pointer;
-  position:relative
-}
-
-.match-card:active{
-  transform:scale(.985)
-}
-
-.league{
-  font-size:12px;
-  color:#91a8c7;
-  margin-bottom:12px
-}
-
-.teams{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px
-}
-
-.team{
-  width:40%;
-  text-align:center;
-  font-weight:bold;
-  font-size:14px
-}
-
-.team img{
-  width:38px;
-  height:38px;
-  object-fit:contain;
-  display:block;
-  margin:0 auto 8px
-}
-
-.score{
-  text-align:center;
-  font-size:23px;
-  font-weight:900;
-  min-width:60px
-}
-
-.time{
-  font-size:12px;
-  color:#b3c4d9;
-  text-align:center;
-  margin-top:9px
-}
-
-.badge{
-  display:inline-block;
-  padding:4px 8px;
-  border-radius:6px;
-  font-size:10px;
-  font-weight:bold;
-  background:#293850;
-  color:#cbd8e9
-}
-
-.badge.live{
-  background:#d62442;
-  color:#fff;
-  animation:pulse 1.5s infinite
-}
-
-.badge.finished{
-  background:#25394c;
-  color:#b7c7d8
-}
-
-.match-link{
-  text-align:center;
-  font-size:12px;
-  color:#d4af37;
-  margin-top:12px;
-  font-weight:bold;
-  padding-top:10px;
-  border-top:1px solid #24344b
-}
-
-.match-card:hover .match-link{
-  color:#42b0ff
-}
-
-@keyframes pulse{
-  50%{opacity:.65}
-}
-
-.empty{
-  background:#111b2c;
-  border-radius:12px;
-  padding:25px;
-  text-align:center;
-  color:#b8c6d8
-}
-
-/* TABS */
-.panel{display:none}
-.panel.active{display:block}
-
-/* STANDINGS */
-.table-wrap{
-  overflow-x:auto;
-  background:#111b2c;
-  border:1px solid #24344b;
-  border-radius:12px
-}
-
-table{
-  border-collapse:collapse;
-  width:100%;
-  min-width:600px
-}
-
-th,td{
-  padding:12px 9px;
-  text-align:center;
-  border-bottom:1px solid #24344b;
-  font-size:13px
-}
-
-th{
-  color:#9fb5d1;
-  background:#17253a;
-  font-size:11px
-}
-
-td:nth-child(2),th:nth-child(2){text-align:left}
-
-.rank{
-  font-weight:bold;
-  color:#69b9ff
-}
-
-.club{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  text-align:left
-}
-
-.club img{
-  width:24px;
-  height:24px;
-  object-fit:contain
-}
-
-.points{
-  font-weight:900;
-  color:#fff
-}
-
-/* LIVE PLAYER */
-.player-container{
-  background:#111b2c;
-  border:1px solid #d4af37;
-  border-radius:12px;
-  overflow:hidden
-}
-
-.player-container iframe{
-  display:block;
-  width:100%;
-  height:850px;
-  border:0;
-  background:#080d19
-}
-
-.player-actions{
-  padding:15px;
-  background:#111b2c;
-  text-align:center;
-  border-top:1px solid #24344b
-}
-
-.player-actions a{
-  display:inline-block;
-  background:#d4af37;
-  color:#08111f;
-  padding:13px 18px;
-  border-radius:9px;
-  font-weight:bold;
-  text-decoration:none
-}
-
-.player-actions a:active{transform:scale(.98)}
-
-#player{scroll-margin-top:15px}
-
-/* FOOTER */
-footer{
-  text-align:center;
-  padding:25px;
-  color:#71849f;
-  font-size:12px
-}
-
-/* MOBILE */
-@media(max-width:600px){
-
-  main{padding:12px}
-
-  header{padding:13px}
-
-  .brand{font-size:23px}
-
-  .hero{padding:20px}
-
-  .hero h1{font-size:23px}
-
-  .hero-actions button{
-    flex:1;
-    text-align:center
-  }
-
-  .section-head{
-    align-items:flex-start;
-    flex-direction:column
-  }
-
-  nav button{
-    flex:1 1 calc(50% - 8px);
-    text-align:center;
-    padding:12px 8px;
-    font-size:13px
-  }
-
-  .player-container iframe{height:800px}
-
-  .grid{grid-template-columns:1fr}
-
-  .featured-grid{grid-template-columns:1fr}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<div class="wrap">
-
-<div class="brand">MATCH<span>BLAST</span> TV ⚽</div>
-<div class="tag">FEEL EVERY MATCH.</div>
-
-<nav>
-<button class="active" onclick="switchTab('fixtures',this)">Fixtures & Scores</button>
-<button onclick="switchTab('standings',this)">🏆 Standings</button>
-<button onclick="switchTab('live',this)">🔴 Live Matches</button>
-<button onclick="switchTab('player',this)">📺 WATCH LIVE</button>
-</nav>
-
-</div>
-</header>
-
-<main>
-
-<section class="hero">
-<h1 id="heroTitle">Football. Live. Everywhere.</h1>
-<p id="heroText">Fixtures, live scores and football results from around the world.</p>
-
-<div class="hero-actions">
-<button onclick="switchTab('fixtures',document.querySelector('nav button'))">
-⚽ Browse Matches
-</button>
-
-<button class="secondary"
-onclick="switchTab('player',document.querySelectorAll('nav button')[3])">
-📺 Watch Live
-</button>
-</div>
-</section>
-
-<!-- FIXTURES -->
-<section class="panel active" id="fixtures">
-
-<div class="section-head">
-<h2>⭐ Featured Matches</h2>
-<small>Live & upcoming action</small>
-</div>
-
-<div class="featured-grid" id="featuredMatches">
-<div class="featured-empty">Loading featured matches...</div>
-</div>
-
-<div class="controls">
-<input type="date" id="date">
-<input id="search" placeholder="Search team or league..." oninput="renderMatches()">
-<button class="btn" onclick="loadMatches()">↻ Refresh</button>
-</div>
-
-<div class="status" id="matchStatus">Loading fixtures...</div>
-<div class="grid" id="matches"></div>
-
-</section>
-
-<!-- STANDINGS -->
-<section class="panel" id="standings">
-
-<div class="controls">
-
-<select id="leagueSelect" onchange="loadStandings()">
-<option value="39">🇬🇧 Premier League</option>
-<option value="140">🇪🇸 La Liga</option>
-<option value="135">🇮🇹 Serie A</option>
-<option value="78">🇩🇪 Bundesliga</option>
-<option value="61">🇫🇷 Ligue 1</option>
-<option value="2">🏆 UEFA Champions League</option>
-<option value="88">🇳🇱 Eredivisie</option>
-<option value="94">🇵🇹 Primeira Liga</option>
-<option value="179">🇺🇬 Uganda Premier League</option>
-</select>
-
-<select id="season" onchange="loadStandings()">
-<option value="2024">2024 Season</option>
-<option value="2023">2023 Season</option>
-<option value="2022">2022 Season</option>
-</select>
-
-<button class="btn" onclick="loadStandings(true)">↻ Refresh</button>
-
-</div>
-
-<div class="status" id="standingsStatus">Select a league to view standings.</div>
-<div id="tableArea"></div>
-
-</section>
-
-<!-- LIVE MATCHES -->
-<section class="panel" id="live">
-
-<div class="status" id="liveStatus">Live match centre</div>
-<div class="grid" id="liveMatches"></div>
-
-</section>
-
-<!-- LIVE PLAYER -->
-<section class="panel" id="player">
-
-<div class="hero">
-<h1>📺 MATCHBLAST LIVE TV</h1>
-<p>Watch football directly inside MATCHBLAST TV.</p>
-</div>
-
-<div class="player-container">
-
-<iframe
-id="livePlayerFrame"
-title="MATCHBLAST Live TV"
-src="/live.html"
-allow="autoplay; fullscreen; picture-in-picture"
-allowfullscreen>
-</iframe>
-
-<div class="player-actions">
-
-<a href="/live.html" target="_blank" rel="noopener">
-OPEN PLAYER IN FULL SCREEN ↗
-</a>
-
-</div>
-
-</div>
-
-</section>
-
-</main>
-
-<footer>
-MATCHBLAST TV · FEEL EVERY MATCH · Football data powered by API-Football
-</footer>
-
-<script>
-
-let fixtures = [];
-let standingsData = [];
-let activeTab = "fixtures";
-
-function kampalaDate() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Kampala",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-}
-
-document.getElementById("date").value = kampalaDate();
-
-// Restore saved league and season
-try {
-  const savedLeague = localStorage.getItem("mbtv_league");
-  const savedSeason = localStorage.getItem("mbtv_season");
-
-  if (savedLeague) {
-    document.getElementById("leagueSelect").value = savedLeague;
-  }
-
-  if (savedSeason) {
-    document.getElementById("season").value = savedSeason;
-  }
-} catch (e) {}
-
-document.getElementById("date").addEventListener("change", loadMatches);
-
-
-// SWITCH TABS
-function switchTab(tab, button) {
-
-  activeTab = tab;
-
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.remove("active");
-  });
-
-  if(button){
-    button.classList.add("active");
-  }
-
-  document.querySelectorAll(".panel").forEach(p => {
-    p.classList.remove("active");
-  });
-
-  document.getElementById(tab).classList.add("active");
-
-  if (tab === "standings") {
-    loadStandings();
-  }
-
-  if (tab === "live") {
-    renderLive();
-  }
-
-  if (tab === "player") {
-    setTimeout(() => {
-      document.getElementById("player").scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-      });
-    },100);
-  }
-
-  const titles = {
-    fixtures: [
-      "Football. Live. Everywhere.",
-      "Fixtures, live scores and football results."
-    ],
-
-    standings: [
-      "League standings.",
-      "Track the race for the title."
-    ],
-
-    live: [
-      "Live Match Centre.",
-      "Follow the action as it happens."
-    ],
-
-    player: [
-      "Watch Live Football.",
-      "Watch football directly on MATCHBLAST TV."
-    ]
-  };
-
-  document.getElementById("heroTitle").textContent =
-    titles[tab][0];
-
-  document.getElementById("heroText").textContent =
-    titles[tab][1];
-}
-
-
-// LOAD FIXTURES
-async function loadMatches() {
-
-  const date = document.getElementById("date").value;
-
-  document.getElementById("matchStatus").textContent =
-    "Loading fixtures...";
-
-  document.getElementById("matches").innerHTML =
-    '<div class="empty">Loading matches...</div>';
-
-  document.getElementById("featuredMatches").innerHTML =
-    '<div class="featured-empty">Loading featured matches...</div>';
-
-  try {
-
-    const r = await fetch(
-      "/api/fixtures?date=" + encodeURIComponent(date)
-    );
-
-    const d = await r.json();
-
-    if (!r.ok) {
-      throw new Error(d.error || "Request failed");
-    }
-
-    if (d.errors && Object.keys(d.errors).length) {
-      throw new Error(JSON.stringify(d.errors));
-    }
-
-    fixtures = d.response || [];
-
-    document.getElementById("matchStatus").textContent =
-      "Showing " + fixtures.length +
-      " matches · Kampala time (EAT)";
-
-    renderMatches();
-    renderLive();
-    renderFeatured();
-
-  } catch (e) {
-
-    document.getElementById("matchStatus").textContent =
-      "Football data connection error";
-
-    document.getElementById("matches").innerHTML =
-      '<div class="empty">' + esc(e.message) + '</div>';
-
-    document.getElementById("featuredMatches").innerHTML =
-      '<div class="featured-empty">Featured matches unavailable. Refresh to try again.</div>';
-
-    document.getElementById("liveMatches").innerHTML =
-      '<div class="empty">Live matches unavailable.</div>';
-  }
-}
-
-
-// MATCH STATUS
-function statusOf(f) {
-  return f.fixture?.status?.short || "";
-}
-
-function isLive(f) {
-  return ["1H","2H","HT","ET","BT","P","LIVE"].includes(statusOf(f));
-}
-
-function isFinished(f) {
-  return ["FT","AET","PEN"].includes(statusOf(f));
-}
-
-
-// FEATURED MATCHES
-function renderFeatured() {
-
-  const area = document.getElementById("featuredMatches");
-
-  if (!area) return;
-
-  const live = fixtures.filter(isLive);
-
-  const upcoming = fixtures.filter(
-    f => !isLive(f) && !isFinished(f)
-  );
-
-  const finished = fixtures.filter(isFinished);
-
-  const featured = [
-    ...live,
-    ...upcoming,
-    ...finished
-  ].slice(0,3);
-
-  if (!featured.length) {
-
-    area.innerHTML =
-      '<div class="featured-empty">No matches available for this date. Select another date to see fixtures.</div>';
-
-    return;
-  }
-
-  area.innerHTML = featured.map(matchCard).join("");
-}
-
-
-// RENDER FIXTURES
-function renderMatches() {
-
-  const search = document.getElementById("search")
-    .value.toLowerCase();
-
-  const list = fixtures.filter(f => {
-    const home = f.teams?.home?.name || "";
-    const away = f.teams?.away?.name || "";
-    const league = f.league?.name || "";
-
-    return (
-      home.toLowerCase().includes(search) ||
-      away.toLowerCase().includes(search) ||
-      league.toLowerCase().includes(search)
-    );
-  });
-
-  if (!list.length) {
-
-    document.getElementById("matches").innerHTML =
-      '<div class="empty">No matches found.</div>';
-
-    return;
-  }
-
-  document.getElementById("matches").innerHTML =
-    list.map(matchCard).join("");
-}
-
-
-// MATCH CARD
-function matchCard(f) {
-
-  const live = isLive(f);
-  const finished = isFinished(f);
-
-  const label = live
-    ? (statusOf(f) === "HT"
-        ? "HALF TIME"
-        : "LIVE · " + statusOf(f))
-    : finished
-      ? "FULL TIME"
-      : statusOf(f);
-
-  const score = live || finished
-    ? (f.goals?.home ?? 0) + " - " +
-      (f.goals?.away ?? 0)
-    : "VS";
-
-  const time = f.fixture?.date
-    ? new Date(f.fixture.date).toLocaleTimeString("en-UG", {
-        timeZone: "Africa/Kampala",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      })
-    : "--:--";
-
-  const matchId = Number(f.fixture?.id || 0);
-
-  return `
-    <div class="card match-card"
-         role="button"
-         tabindex="0"
-         onclick="openMatchCentre(${matchId})"
-         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchCentre(${matchId})}">
-
-      <div class="league">
-        ${esc(f.league?.name || "Football")} · ${esc(f.league?.country || "")}
-      </div>
-
-      <div class="teams">
-
-        <div class="team">
-          <img src="${esc(f.teams?.home?.logo || "")}"
-               onerror="this.style.display='none'">
-          ${esc(f.teams?.home?.name || "Home")}
-        </div>
-
-        <div class="score">${score}</div>
-
-        <div class="team">
-          <img src="${esc(f.teams?.away?.logo || "")}"
-               onerror="this.style.display='none'">
-          ${esc(f.teams?.away?.name || "Away")}
-        </div>
-
-      </div>
-
-      <div class="time">
-
-        <span class="badge ${live ? "live" : finished ? "finished" : ""}">
-          ${esc(label)}
-        </span>
-
-        &nbsp; ${time} EAT
-
-      </div>
-
-      <div class="match-link">
-        ⚽ VIEW MATCH CENTRE · EVENTS · STATS ↗
-      </div>
-
-    </div>
-  `;
-}
-
-
-// OPEN MATCH CENTRE PAGE
-function openMatchCentre(matchId) {
-
-  if (!matchId) {
-    alert("Match ID unavailable.");
-    return;
-  }
-
-  window.location.href =
-    "/match.html?id=" + encodeURIComponent(matchId);
-}
-
-
-// LIVE MATCHES
-function renderLive() {
-
-  const list = fixtures.filter(isLive);
-
-  document.getElementById("liveStatus").textContent =
-    list.length + " live matches";
-
-  document.getElementById("liveMatches").innerHTML =
-    list.length
-      ? list.map(matchCard).join("")
-      : '<div class="empty">No live matches right now.</div>';
-}
-
-
-// LOAD STANDINGS
-async function loadStandings(force = false) {
-
-  const league = document.getElementById("leagueSelect").value;
-  const season = document.getElementById("season").value;
-
-  const status = document.getElementById("standingsStatus");
-  const area = document.getElementById("tableArea");
-
-  try {
-    localStorage.setItem("mbtv_league", league);
-    localStorage.setItem("mbtv_season", season);
-  } catch (e) {}
-
-  const cacheKey = "mbtv_table_" + league + "_" + season;
-  const cacheDuration = 60 * 60 * 1000;
-
-  // LOAD CACHE
-  if (!force) {
-
-    try {
-
-      const saved = JSON.parse(
-        localStorage.getItem(cacheKey) || "null"
-      );
-
-      if (saved && Date.now() - saved.time < cacheDuration) {
-
-        standingsData = saved.teams;
-
-        status.textContent =
-          saved.name + " · " + saved.season + " · Cached";
-
-        renderStandingsTable();
-
-        return;
-      }
-
-    } catch (e) {}
-  }
-
-  status.textContent = "Loading league standings...";
-  area.innerHTML = '<div class="empty">Loading table...</div>';
-
-  try {
-
-    const r = await fetch(
-      "/api/standings?league=" + encodeURIComponent(league) +
-      "&season=" + encodeURIComponent(season)
-    );
-
-    const d = await r.json();
-
-    if (!r.ok || (d.errors && Object.keys(d.errors).length)) {
-
-      const errorText = JSON.stringify(d.errors || d);
-
-      if (errorText.toLowerCase().includes("ratelimit")) {
-        throw new Error(
-          "API request limit reached. Please wait before trying again."
-        );
-      }
-
-      throw new Error(errorText);
-    }
-
-    const groups = d.response?.[0]?.league?.standings || [];
-
-    standingsData = groups.flat();
-
-    if (!standingsData.length) {
-
-      status.textContent = "No standings available.";
-
-      area.innerHTML =
-        '<div class="empty">No league table available for this season.</div>';
-
-      return;
-    }
-
-    const leagueName = d.response[0].league.name;
-    const seasonName = d.response[0].league.season;
-
-    // SAVE CACHE
-    try {
-
-      localStorage.setItem(
-        cacheKey,
-        JSON.stringify({
-          time: Date.now(),
-          teams: standingsData,
-          name: leagueName,
-          season: seasonName
-        })
-      );
-
-    } catch (e) {}
-
-    status.textContent =
-      leagueName + " · " + seasonName;
-
-    renderStandingsTable();
-
-  } catch (e) {
-
-    status.textContent = "Unable to load standings";
-
-    area.innerHTML =
-      '<div class="empty">' + esc(e.message) + '</div>';
-  }
-}
-
-
-// RENDER TABLE
-function renderStandingsTable() {
-
-  const area = document.getElementById("tableArea");
-
-  area.innerHTML = `
-    <div class="table-wrap">
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>TEAM</th>
-            <th>MP</th>
-            <th>W</th>
-            <th>D</th>
-            <th>L</th>
-            <th>GF</th>
-            <th>GA</th>
-            <th>GD</th>
-            <th>PTS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          ${standingsData.map(t => `
-            <tr>
-
-              <td class="rank">${t.rank}</td>
-
-              <td>
-                <div class="club">
-
-                  <img src="${esc(t.team?.logo || "")}"
-                       onerror="this.style.display='none'">
-
-                  ${esc(t.team?.name || "")}
-
-                </div>
-              </td>
-
-              <td>${t.all?.played ?? 0}</td>
-              <td>${t.all?.win ?? 0}</td>
-              <td>${t.all?.draw ?? 0}</td>
-              <td>${t.all?.lose ?? 0}</td>
-              <td>${t.all?.goals?.for ?? 0}</td>
-              <td>${t.all?.goals?.against ?? 0}</td>
-              <td>${t.goalsDiff ?? 0}</td>
-              <td class="points">${t.points ?? 0}</td>
-
-            </tr>
-          `).join("")}
-
-        </tbody>
-      </table>
-
-    </div>
-  `;
-}
-
-
-// ESCAPE HTML
-function esc(v) {
-
-  return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-
-// INITIAL LOAD
-loadMatches();
-
-// Refresh fixtures every minute
-setInterval(loadMatches, 60000);
 
 </script>
 
