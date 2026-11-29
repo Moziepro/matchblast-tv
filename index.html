@@ -32,18 +32,9 @@ body{
   font-family:Arial,Helvetica,sans-serif;
 }
 
-button,input,select{
-  font:inherit;
-}
-
-button{
-  cursor:pointer;
-}
-
-a{
-  color:inherit;
-  text-decoration:none;
-}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
 
 .container{
   width:min(1200px,94%);
@@ -87,9 +78,7 @@ header{
   font-size:22px;
 }
 
-.logo span{
-  color:var(--gold);
-}
+.logo span{color:var(--gold)}
 
 .header-right{
   display:flex;
@@ -114,9 +103,7 @@ header{
   animation:pulse 1.2s infinite;
 }
 
-@keyframes pulse{
-  50%{opacity:.35}
-}
+@keyframes pulse{50%{opacity:.35}}
 
 /* HERO */
 
@@ -143,10 +130,7 @@ header{
   transform:rotate(-20deg);
 }
 
-.hero-content{
-  position:relative;
-  z-index:2;
-}
+.hero-content{position:relative;z-index:2}
 
 .hero-tag{
   color:var(--gold);
@@ -162,9 +146,7 @@ header{
   font-weight:900;
 }
 
-.hero h1 span{
-  color:var(--blue);
-}
+.hero h1 span{color:var(--blue)}
 
 .hero p{
   color:#b7c6db;
@@ -216,10 +198,7 @@ header{
   border-radius:13px;
 }
 
-.stat-label{
-  color:var(--muted);
-  font-size:12px;
-}
+.stat-label{color:var(--muted);font-size:12px}
 
 .stat-number{
   font-size:25px;
@@ -227,17 +206,9 @@ header{
   margin-top:6px;
 }
 
-.stat-live .stat-number{
-  color:var(--red);
-}
-
-.stat-upcoming .stat-number{
-  color:var(--blue);
-}
-
-.stat-finished .stat-number{
-  color:var(--green);
-}
+.stat-live .stat-number{color:var(--red)}
+.stat-upcoming .stat-number{color:var(--blue)}
+.stat-finished .stat-number{color:var(--green)}
 
 /* NAV */
 
@@ -249,9 +220,7 @@ header{
   scrollbar-width:none;
 }
 
-.nav-tabs::-webkit-scrollbar{
-  display:none;
-}
+.nav-tabs::-webkit-scrollbar{display:none}
 
 .nav-tab{
   white-space:nowrap;
@@ -272,9 +241,7 @@ header{
 
 /* SECTION */
 
-.section{
-  margin:20px 0;
-}
+.section{margin:20px 0}
 
 .section-header{
   display:flex;
@@ -293,9 +260,7 @@ header{
   font-weight:900;
 }
 
-.section-title .accent{
-  color:var(--gold);
-}
+.section-title .accent{color:var(--gold)}
 
 .section-subtitle{
   color:var(--muted);
@@ -342,15 +307,8 @@ header{
   object-fit:contain;
 }
 
-.featured-score{
-  font-size:27px;
-  font-weight:900;
-}
-
-.featured-vs{
-  color:var(--muted);
-  font-size:13px;
-}
+.featured-score{font-size:27px;font-weight:900}
+.featured-vs{color:var(--muted);font-size:13px}
 
 .featured-bottom{
   text-align:center;
@@ -359,10 +317,7 @@ header{
   margin-top:18px;
 }
 
-.featured-bottom a{
-  color:var(--blue);
-  font-weight:bold;
-}
+.featured-bottom a{color:var(--blue);font-weight:bold}
 
 /* FIXTURES */
 
@@ -382,10 +337,7 @@ header{
   padding:9px 12px;
 }
 
-.search-control{
-  flex:1;
-  min-width:150px;
-}
+.search-control{flex:1;min-width:150px}
 
 .matches-grid{
   display:grid;
@@ -445,9 +397,7 @@ header{
   background:rgba(255,75,92,.12);
 }
 
-.status-finished{
-  color:#8e9db2;
-}
+.status-finished{color:#8e9db2}
 
 .status-upcoming{
   color:#66b4ff;
@@ -505,8 +455,11 @@ header{
   font-size:11px;
 }
 
-.match-footer strong{
-  color:var(--blue);
+.match-footer strong{color:var(--blue)}
+
+.watch-match-btn{
+  width:100%;
+  margin-top:12px;
 }
 
 /* LIVE */
@@ -566,14 +519,8 @@ td.team-cell{
   object-fit:contain;
 }
 
-.position{
-  color:var(--muted);
-}
-
-.points{
-  font-weight:900;
-  color:var(--gold);
-}
+.position{color:var(--muted)}
+.points{font-weight:900;color:var(--gold)}
 
 /* WATCH */
 
@@ -637,9 +584,8 @@ td.team-cell{
   border-radius:8px;
 }
 
-.refresh-btn:disabled{
-  opacity:.5;
-}
+.refresh-btn:disabled{opacity:.5}
+.hidden{display:none!important}
 
 /* FOOTER */
 
@@ -652,70 +598,25 @@ footer{
   font-size:12px;
 }
 
-footer strong{
-  color:var(--gold);
-}
-
-.hidden{
-  display:none!important;
-}
+footer strong{color:var(--gold)}
 
 @media(max-width:700px){
-  .stats{
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .matches-grid{
-    grid-template-columns:1fr;
-  }
-
-  .hero{
-    padding:24px 18px;
-  }
-
-  .hero:after{
-    right:8px;
-    font-size:75px;
-  }
-
-  .logo{
-    font-size:17px;
-  }
-
-  .header-inner{
-    min-height:60px;
-  }
-
-  .featured-match{
-    gap:5px;
-  }
-
-  .featured-team img{
-    width:47px;
-    height:47px;
-  }
-
-  .featured-score{
-    font-size:22px;
-  }
-
-  .featured{
-    padding:15px;
-  }
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .matches-grid{grid-template-columns:1fr}
+  .hero{padding:24px 18px}
+  .hero:after{right:8px;font-size:75px}
+  .logo{font-size:17px}
+  .header-inner{min-height:60px}
+  .featured-match{gap:5px}
+  .featured-team img{width:47px;height:47px}
+  .featured-score{font-size:22px}
+  .featured{padding:15px}
 }
 
 @media(max-width:380px){
-  .team-name{
-    font-size:11px;
-  }
-
-  .score{
-    font-size:19px;
-  }
-
-  .nav-tab{
-    padding:10px 12px;
-  }
+  .team-name{font-size:11px}
+  .score{font-size:19px}
+  .nav-tab{padding:10px 12px}
 }
 </style>
 </head>
@@ -740,14 +641,10 @@ footer strong{
 
 <main class="container">
 
-<!-- HERO -->
-
 <section class="hero">
   <div class="hero-content">
     <div class="hero-tag">THE HOME OF FOOTBALL</div>
-
     <h1>FEEL EVERY <span>MATCH.</span></h1>
-
     <p>Live scores. Fixtures. Football action. All in one place.</p>
 
     <div class="hero-actions">
@@ -761,8 +658,6 @@ footer strong{
     </div>
   </div>
 </section>
-
-<!-- STATS -->
 
 <section class="stats">
   <div class="stat stat-live">
@@ -786,27 +681,12 @@ footer strong{
   </div>
 </section>
 
-<!-- NAVIGATION -->
-
 <nav class="nav-tabs">
-  <button class="nav-tab active" data-tab="fixtures" onclick="showTab('fixtures')">
-    ⚽ Fixtures
-  </button>
-
-  <button class="nav-tab" data-tab="live" onclick="showTab('live')">
-    🔴 Live
-  </button>
-
-  <button class="nav-tab" data-tab="standings" onclick="showTab('standings')">
-    🏆 Standings
-  </button>
-
-  <button class="nav-tab" data-tab="watch" onclick="showTab('watch')">
-    📺 Watch Live
-  </button>
+  <button class="nav-tab active" data-tab="fixtures" onclick="showTab('fixtures')">⚽ Fixtures</button>
+  <button class="nav-tab" data-tab="live" onclick="showTab('live')">🔴 Live</button>
+  <button class="nav-tab" data-tab="standings" onclick="showTab('standings')">🏆 Standings</button>
+  <button class="nav-tab" data-tab="watch" onclick="showTab('watch')">📺 Watch Live</button>
 </nav>
-
-<!-- FEATURED -->
 
 <section class="section" id="featuredSection">
   <div class="section-header">
@@ -821,26 +701,18 @@ footer strong{
   </div>
 </section>
 
-<!-- FIXTURES TAB -->
-
 <section class="section tab-content" id="fixturesTab">
-
   <div class="section-header">
     <div>
       <div class="section-title">⚽ MATCH <span class="accent">CENTRE</span></div>
       <div class="section-subtitle">Fixtures, results and live scores</div>
     </div>
-
-    <button class="refresh-btn" onclick="loadMatches()">
-      ↻ Refresh
-    </button>
+    <button class="refresh-btn" onclick="loadMatches()">↻ Refresh</button>
   </div>
 
   <div class="controls">
     <input class="control" type="date" id="datePicker">
-
-    <input class="control search-control" id="searchInput"
-      placeholder="Search team or league...">
+    <input class="control search-control" id="searchInput" placeholder="Search team or league...">
 
     <select class="control" id="statusFilter">
       <option value="all">All Matches</option>
@@ -857,19 +729,13 @@ footer strong{
   </div>
 </section>
 
-<!-- LIVE TAB -->
-
 <section class="section tab-content hidden" id="liveTab">
-
   <div class="section-header">
     <div>
       <div class="section-title">🔴 LIVE <span class="accent">MATCHES</span></div>
       <div class="section-subtitle">Follow football happening now</div>
     </div>
-
-    <button class="refresh-btn" onclick="loadMatches()">
-      ↻ Refresh
-    </button>
+    <button class="refresh-btn" onclick="loadMatches()">↻ Refresh</button>
   </div>
 
   <div class="live-banner">
@@ -881,19 +747,13 @@ footer strong{
   </div>
 </section>
 
-<!-- STANDINGS TAB -->
-
 <section class="section tab-content hidden" id="standingsTab">
-
   <div class="section-header">
     <div>
       <div class="section-title">🏆 LEAGUE <span class="accent">STANDINGS</span></div>
       <div class="section-subtitle">League tables and team rankings</div>
     </div>
-
-    <button class="refresh-btn" onclick="loadStandings(true)">
-      ↻ Refresh
-    </button>
+    <button class="refresh-btn" onclick="loadStandings(true)">↻ Refresh</button>
   </div>
 
   <div class="controls" style="margin-bottom:15px">
@@ -923,10 +783,7 @@ footer strong{
   </div>
 </section>
 
-<!-- WATCH TAB -->
-
 <section class="section tab-content hidden" id="watchTab">
-
   <div class="section-header">
     <div>
       <div class="section-title">📺 WATCH <span class="accent">LIVE</span></div>
@@ -935,18 +792,15 @@ footer strong{
   </div>
 
   <div class="watch-panel">
-
     <div class="watch-header">
       <strong>⚽ MATCHBLAST TV</strong>
-
-      <a href="/live.html" class="btn btn-primary" target="_blank">
-        ⛶ Fullscreen
-      </a>
+      <a href="/live.html" class="btn btn-primary" target="_blank" rel="noopener">⛶ Fullscreen</a>
     </div>
 
     <iframe
       class="player-frame"
       src="/live.html"
+      title="MATCHBLAST TV live player"
       allow="autoplay; fullscreen; picture-in-picture"
       allowfullscreen>
     </iframe>
@@ -970,19 +824,17 @@ footer strong{
 </footer>
 
 <script>
-/* =========================================
-   MATCHBLAST TV HOMEPAGE
-========================================= */
+/* MATCHBLAST TV HOMEPAGE */
 
-const API = "/api";
+const API="/api";
 
-let matches = [];
-let currentTab = "fixtures";
-let loadingMatches = false;
-let standingsLoading = false;
+let matches=[];
+let currentTab="fixtures";
+let loadingMatches=false;
+let standingsLoading=false;
 
-const LIVE_STATUSES = ["1H","2H","HT","ET","BT","P","LIVE"];
-const FINISHED_STATUSES = ["FT","AET","PEN"];
+const LIVE_STATUSES=["1H","2H","HT","ET","BT","P","LIVE"];
+const FINISHED_STATUSES=["FT","AET","PEN"];
 
 function isLive(match){
   return LIVE_STATUSES.includes(match.fixture?.status?.short);
@@ -993,11 +845,11 @@ function isFinished(match){
 }
 
 function isUpcoming(match){
-  return !isLive(match) && !isFinished(match);
+  return !isLive(match)&&!isFinished(match);
 }
 
 function escapeHTML(value){
-  return String(value ?? "")
+  return String(value??"")
     .replaceAll("&","&amp;")
     .replaceAll("<","&lt;")
     .replaceAll(">","&gt;")
@@ -1011,20 +863,20 @@ function safeImage(url){
 }
 
 function getStatus(match){
-  const status = match.fixture?.status || {};
-  const short = status.short || "";
+  const status=match.fixture?.status||{};
+  const short=status.short||"";
 
   if(isLive(match)){
-    if(short === "HT") return "HALF TIME";
-    if(short === "ET") return "EXTRA TIME";
-    if(short === "BT") return "BREAK";
-    if(short === "P") return "PENALTIES";
-    return (status.elapsed != null ? status.elapsed + "'" : "LIVE");
+    if(short==="HT") return "HALF TIME";
+    if(short==="ET") return "EXTRA TIME";
+    if(short==="BT") return "BREAK";
+    if(short==="P") return "PENALTIES";
+    return status.elapsed!=null?status.elapsed+"'":"LIVE";
   }
 
   if(isFinished(match)){
-    if(short === "AET") return "AFTER EXTRA TIME";
-    if(short === "PEN") return "PENALTIES";
+    if(short==="AET") return "AFTER EXTRA TIME";
+    if(short==="PEN") return "PENALTIES";
     return "FULL TIME";
   }
 
@@ -1038,10 +890,10 @@ function getStatusClass(match){
 }
 
 function getScore(match){
-  const home = match.goals?.home;
-  const away = match.goals?.away;
+  const home=match.goals?.home;
+  const away=match.goals?.away;
 
-  if(home === null || away === null || home === undefined || away === undefined){
+  if(home===null||away===null||home===undefined||away===undefined){
     return null;
   }
 
@@ -1049,8 +901,7 @@ function getScore(match){
 }
 
 function getDateTime(match){
-  const date = match.fixture?.date;
-
+  const date=match.fixture?.date;
   if(!date) return "";
 
   return new Date(date).toLocaleString("en-UG",{
@@ -1060,12 +911,11 @@ function getDateTime(match){
     hour:"2-digit",
     minute:"2-digit",
     hour12:false
-  }) + " EAT";
+  })+" EAT";
 }
 
 function getKickoff(match){
-  const date = match.fixture?.date;
-
+  const date=match.fixture?.date;
   if(!date) return "--:--";
 
   return new Date(date).toLocaleTimeString("en-UG",{
@@ -1077,7 +927,7 @@ function getKickoff(match){
 }
 
 function getLeagueName(match){
-  return match.league?.name || "Football";
+  return match.league?.name||"Football";
 }
 
 function getMatchId(match){
@@ -1085,16 +935,37 @@ function getMatchId(match){
 }
 
 function openMatch(match){
-  const id = getMatchId(match);
+  const id=getMatchId(match);
   if(id){
-    window.location.href = "/match.html?id=" + encodeURIComponent(id);
+    window.location.href="/match.html?id="+encodeURIComponent(id);
   }
+}
+
+function openMatchById(id){
+  if(id){
+    window.location.href="/match.html?id="+encodeURIComponent(id);
+  }
+}
+
+/* OPEN SELECTED MATCH IN LIVE PLAYER */
+
+function watchMatchById(id,home,away,league){
+  if(!id) return;
+
+  const params=new URLSearchParams({
+    matchId:String(id),
+    home:home||"",
+    away:away||"",
+    league:league||""
+  });
+
+  window.location.href="/live.html?"+params.toString();
 }
 
 /* TAB SWITCHING */
 
 function showTab(tab){
-  currentTab = tab;
+  currentTab=tab;
 
   document.querySelectorAll(".tab-content").forEach(section=>{
     section.classList.add("hidden");
@@ -1104,20 +975,20 @@ function showTab(tab){
     button.classList.remove("active");
   });
 
-  const section = document.getElementById(tab + "Tab");
+  const section=document.getElementById(tab+"Tab");
   if(section) section.classList.remove("hidden");
 
-  const button = document.querySelector(`[data-tab="${tab}"]`);
+  const button=document.querySelector(`[data-tab="${tab}"]`);
   if(button) button.classList.add("active");
 
-  const featured = document.getElementById("featuredSection");
-  featured.classList.toggle("hidden",tab !== "fixtures");
+  const featured=document.getElementById("featuredSection");
+  featured.classList.toggle("hidden",tab!=="fixtures");
 
-  if(tab === "standings" && !document.getElementById("standingsTable").dataset.loaded){
+  if(tab==="standings"&&!document.getElementById("standingsTable").dataset.loaded){
     loadStandings();
   }
 
-  if(tab === "live"){
+  if(tab==="live"){
     renderLive();
   }
 }
@@ -1125,25 +996,29 @@ function showTab(tab){
 /* MATCH CARD */
 
 function matchCard(match){
-  const home = match.teams?.home || {};
-  const away = match.teams?.away || {};
-  const league = match.league || {};
-  const status = getStatus(match);
-  const score = getScore(match);
-  const time = getKickoff(match);
-  const id = getMatchId(match);
+  const home=match.teams?.home||{};
+  const away=match.teams?.away||{};
+  const league=match.league||{};
+  const status=getStatus(match);
+  const score=getScore(match);
+  const time=getKickoff(match);
+  const id=getMatchId(match);
 
-  const homeLogo = safeImage(home.logo);
-  const awayLogo = safeImage(away.logo);
-  const leagueLogo = safeImage(league.logo);
+  const homeName=home.name||"Home";
+  const awayName=away.name||"Away";
+  const leagueName=league.name||"Football";
+
+  const homeLogo=safeImage(home.logo);
+  const awayLogo=safeImage(away.logo);
+  const leagueLogo=safeImage(league.logo);
 
   return `
-    <div class="match-card" onclick="openMatchById(${Number(id)||0})">
+    <div class="match-card" onclick="openMatchById('${escapeHTML(id||"")}')">
 
       <div class="match-card-top">
         <div class="league-info">
-          ${leagueLogo ? `<img class="league-logo" src="${leagueLogo}" loading="lazy">` : ""}
-          <span>${escapeHTML(league.name || "Football")}</span>
+          ${leagueLogo?`<img class="league-logo" src="${leagueLogo}" loading="lazy" alt="">`:""}
+          <span>${escapeHTML(leagueName)}</span>
         </div>
 
         <span class="match-status ${getStatusClass(match)}">
@@ -1154,17 +1029,17 @@ function matchCard(match){
       <div class="match-teams">
 
         <div class="team">
-          ${homeLogo ? `<img src="${homeLogo}" loading="lazy">` : ""}
-          <div class="team-name">${escapeHTML(home.name || "Home")}</div>
+          ${homeLogo?`<img src="${homeLogo}" loading="lazy" alt="">`:""}
+          <div class="team-name">${escapeHTML(homeName)}</div>
         </div>
 
         <div class="score ${score===null?"upcoming":""}">
-          ${score===null ? time : escapeHTML(score)}
+          ${score===null?escapeHTML(time):escapeHTML(score)}
         </div>
 
         <div class="team">
-          ${awayLogo ? `<img src="${awayLogo}" loading="lazy">` : ""}
-          <div class="team-name">${escapeHTML(away.name || "Away")}</div>
+          ${awayLogo?`<img src="${awayLogo}" loading="lazy" alt="">`:""}
+          <div class="team-name">${escapeHTML(awayName)}</div>
         </div>
 
       </div>
@@ -1174,30 +1049,36 @@ function matchCard(match){
         <strong>Match Centre →</strong>
       </div>
 
+      <button
+        type="button"
+        class="btn btn-primary watch-match-btn"
+        onclick="event.stopPropagation();watchMatchById(
+          '${escapeHTML(id||"")}',
+          '${escapeHTML(homeName)}',
+          '${escapeHTML(awayName)}',
+          '${escapeHTML(leagueName)}'
+        )">
+        ▶ WATCH LIVE
+      </button>
+
     </div>
   `;
-}
-
-function openMatchById(id){
-  if(id){
-    window.location.href="/match.html?id="+encodeURIComponent(id);
-  }
 }
 
 /* SORT */
 
 function sortMatches(list){
   return [...list].sort((a,b)=>{
-    if(isLive(a) && !isLive(b)) return -1;
-    if(!isLive(a) && isLive(b)) return 1;
+    if(isLive(a)&&!isLive(b)) return -1;
+    if(!isLive(a)&&isLive(b)) return 1;
 
-    if(isUpcoming(a) && isFinished(b)) return -1;
-    if(isFinished(a) && isUpcoming(b)) return 1;
+    if(isUpcoming(a)&&isFinished(b)) return -1;
+    if(isFinished(a)&&isUpcoming(b)) return 1;
 
-    const da = new Date(a.fixture?.date || 0).getTime();
-    const db = new Date(b.fixture?.date || 0).getTime();
+    const da=new Date(a.fixture?.date||0).getTime();
+    const db=new Date(b.fixture?.date||0).getTime();
 
-    if(isFinished(a) && isFinished(b)) return db-da;
+    if(isFinished(a)&&isFinished(b)) return db-da;
 
     return da-db;
   });
@@ -1211,9 +1092,9 @@ async function loadMatches(silent=false){
   loadingMatches=true;
 
   const refreshButtons=document.querySelectorAll(".refresh-btn");
-  refreshButtons.forEach(b=>b.disabled=true);
+  refreshButtons.forEach(button=>button.disabled=true);
 
-  if(!silent && matches.length===0){
+  if(!silent&&matches.length===0){
     document.getElementById("fixturesGrid").innerHTML=
       `<div class="loading">Loading football fixtures...</div>`;
   }
@@ -1232,11 +1113,9 @@ async function loadMatches(silent=false){
 
     const data=await response.json();
 
-    let list=data.response || data.fixtures || data.matches || [];
+    let list=data.response||data.fixtures||data.matches||[];
 
-    if(!Array.isArray(list)){
-      list=[];
-    }
+    if(!Array.isArray(list)) list=[];
 
     matches=sortMatches(list);
 
@@ -1260,7 +1139,7 @@ async function loadMatches(silent=false){
 
   }finally{
     loadingMatches=false;
-    refreshButtons.forEach(b=>b.disabled=false);
+    refreshButtons.forEach(button=>button.disabled=false);
   }
 }
 
@@ -1287,8 +1166,7 @@ function updateStats(){
 /* FEATURED MATCH */
 
 function renderFeatured(){
-  const featured=matches.find(isLive) || matches.find(isUpcoming) || matches[0];
-
+  const featured=matches.find(isLive)||matches.find(isUpcoming)||matches[0];
   const container=document.getElementById("featuredMatch");
 
   if(!featured){
@@ -1296,8 +1174,8 @@ function renderFeatured(){
     return;
   }
 
-  const home=featured.teams?.home || {};
-  const away=featured.teams?.away || {};
+  const home=featured.teams?.home||{};
+  const away=featured.teams?.away||{};
   const score=getScore(featured);
   const id=getMatchId(featured);
 
@@ -1311,9 +1189,8 @@ function renderFeatured(){
       </div>
 
       <div class="featured-match">
-
         <div class="featured-team">
-          ${home.logo?`<img src="${safeImage(home.logo)}">`:""}
+          ${home.logo?`<img src="${safeImage(home.logo)}" alt="">`:""}
           <div>${escapeHTML(home.name||"Home")}</div>
         </div>
 
@@ -1323,16 +1200,22 @@ function renderFeatured(){
         </div>
 
         <div class="featured-team">
-          ${away.logo?`<img src="${safeImage(away.logo)}">`:""}
+          ${away.logo?`<img src="${safeImage(away.logo)}" alt="">`:""}
           <div>${escapeHTML(away.name||"Away")}</div>
         </div>
-
       </div>
 
       <div class="featured-bottom">
         ${escapeHTML(getDateTime(featured))}
         &nbsp; • &nbsp;
         <a href="/match.html?id=${encodeURIComponent(id||"")}">OPEN MATCH CENTRE →</a>
+        &nbsp; • &nbsp;
+        <a href="/live.html?${new URLSearchParams({
+          matchId:String(id||""),
+          home:home.name||"",
+          away:away.name||"",
+          league:featured.league?.name||""
+        }).toString()}">WATCH LIVE →</a>
       </div>
     </div>
   `;
@@ -1351,11 +1234,10 @@ function renderFixtures(){
 
     const searchable=(home+" "+away+" "+league).toLowerCase();
 
-    if(search && !searchable.includes(search)) return false;
-
-    if(filter==="live" && !isLive(match)) return false;
-    if(filter==="upcoming" && !isUpcoming(match)) return false;
-    if(filter==="finished" && !isFinished(match)) return false;
+    if(search&&!searchable.includes(search)) return false;
+    if(filter==="live"&&!isLive(match)) return false;
+    if(filter==="upcoming"&&!isUpcoming(match)) return false;
+    if(filter==="finished"&&!isFinished(match)) return false;
 
     return true;
   });
@@ -1418,14 +1300,14 @@ async function loadStandings(force=false){
       if(cached){
         const obj=JSON.parse(cached);
 
-        if(Date.now()-obj.time < 3600000){
+        if(Date.now()-obj.time<3600000){
           renderStandings(obj.data);
           table.dataset.loaded="true";
           standingsLoading=false;
           return;
         }
       }
-    }catch(e){}
+    }catch(error){}
   }
 
   table.innerHTML=`<div class="loading">Loading league standings...</div>`;
@@ -1437,9 +1319,7 @@ async function loadStandings(force=false){
       {cache:"no-store"}
     );
 
-    if(!response.ok){
-      throw new Error("Standings request failed");
-    }
+    if(!response.ok) throw new Error("Standings request failed");
 
     const data=await response.json();
 
@@ -1448,9 +1328,7 @@ async function loadStandings(force=false){
       ||data.table
       ||[];
 
-    if(!Array.isArray(standings)){
-      standings=[];
-    }
+    if(!Array.isArray(standings)) standings=[];
 
     renderStandings(standings);
 
@@ -1459,7 +1337,7 @@ async function loadStandings(force=false){
         time:Date.now(),
         data:standings
       }));
-    }catch(e){}
+    }catch(error){}
 
     table.dataset.loaded="true";
 
@@ -1483,7 +1361,7 @@ async function loadStandings(force=false){
 function renderStandings(standings){
   const table=document.getElementById("standingsTable");
 
-  if(!standings || !standings.length){
+  if(!standings||!standings.length){
     table.innerHTML=`<div class="empty-state">No standings available.</div>`;
     return;
   }
@@ -1513,14 +1391,12 @@ function renderStandings(standings){
           return `
             <tr>
               <td class="position">${position}</td>
-
               <td class="team-cell">
                 <div class="table-team">
-                  ${team.logo?`<img src="${safeImage(team.logo)}" loading="lazy">`:""}
+                  ${team.logo?`<img src="${safeImage(team.logo)}" loading="lazy" alt="">`:""}
                   ${escapeHTML(team.name||"Team")}
                 </div>
               </td>
-
               <td>${stats.played??0}</td>
               <td>${stats.win??0}</td>
               <td>${stats.draw??0}</td>
@@ -1569,9 +1445,9 @@ function getTodayUganda(){
     day:"2-digit"
   }).formatToParts(new Date());
 
-  const year=parts.find(p=>p.type==="year").value;
-  const month=parts.find(p=>p.type==="month").value;
-  const day=parts.find(p=>p.type==="day").value;
+  const year=parts.find(part=>part.type==="year").value;
+  const month=parts.find(part=>part.type==="month").value;
+  const day=parts.find(part=>part.type==="day").value;
 
   return `${year}-${month}-${day}`;
 }
@@ -1579,7 +1455,6 @@ function getTodayUganda(){
 /* START */
 
 document.getElementById("datePicker").value=getTodayUganda();
-
 loadMatches();
 
 /* AUTO REFRESH */
