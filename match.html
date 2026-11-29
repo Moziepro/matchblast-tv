@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>MATCHBLAST TV | Match Centre</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#080d19;
+  --panel:#101a2b;
+  --panel2:#152239;
+  --gold:#e2bd50;
+  --blue:#168cff;
+  --text:#fff;
+  --muted:#9aabc2;
+  --border:rgba(255,255,255,.09);
+  --green:#19d68b;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+header{
+  background:#0c1424;
+  border-bottom:1px solid var(--border);
+  padding:15px 20px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.header-inner{
+  max-width:1200px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand{
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.brand span{color:var(--gold)}
+
+.nav{
+  display:flex;
+  gap:10px;
+}
+
+.nav a{
+  padding:10px 15px;
+  background:#18243a;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.nav a:hover{
+  background:var(--blue);
+}
+
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:22px 15px 50px;
+}
+
+.back{
+  color:var(--muted);
+  font-size:14px;
+  display:inline-block;
+  margin-bottom:18px;
+}
+
+.back:hover{color:var(--gold)}
+
+.match-hero{
+  background:
+    radial-gradient(circle at center top,rgba(22,140,255,.15),transparent 50%),
+    linear-gradient(135deg,#14233b,#0e1728);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:30px 18px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.league{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:12px;
+}
+
+.status{
+  display:inline-block;
+  padding:7px 13px;
+  border-radius:30px;
+  background:#26344a;
+  color:#d8e5f5;
+  font-weight:bold;
+  font-size:12px;
+  margin-bottom:20px;
+}
+
+.status.live{
+  background:rgba(255,40,40,.14);
+  color:#ff5757;
+}
+
+.status.live:before{
+  content:"● ";
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+  50%{opacity:.35}
+}
+
+.scoreboard{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  max-width:800px;
+  margin:auto;
+}
+
+.team{
+  min-width:0;
+}
+
+.team-logo{
+  width:100px;
+  height:100px;
+  object-fit:contain;
+  margin-bottom:10px;
+}
+
+.logo-fallback{
+  width:90px;
+  height:90px;
+  margin:0 auto 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#24344d;
+  border:1px solid var(--border);
+  border-radius:50%;
+  font-size:30px;
+  font-weight:900;
+  color:var(--gold);
+}
+
+.team-name{
+  font-weight:bold;
+  font-size:19px;
+  line-height:1.4;
+}
+
+.score{
+  font-size:48px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+
+.score-separator{
+  font-size:25px;
+  color:var(--muted);
+}
+
+.kickoff{
+  color:var(--muted);
+  font-size:14px;
+  margin-top:15px;
+}
+
+.hero-actions{
+  margin-top:22px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.btn{
+  border:none;
+  border-radius:9px;
+  padding:12px 18px;
+  font-weight:bold;
+  font-size:14px;
+}
+
+.btn-primary{
+  background:var(--blue);
+  color:#fff;
+}
+
+.btn-gold{
+  background:var(--gold);
+  color:#101010;
+}
+
+.btn-secondary{
+  background:#24344d;
+  color:white;
+}
+
+.btn:hover{filter:brightness(1.12)}
+
+.section{
+  margin-top:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.section-heading{
+  padding:17px 18px;
+  font-weight:bold;
+  font-size:16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.tabs{
+  display:flex;
+  overflow:auto;
+  border-bottom:1px solid var(--border);
+  background:#0d1626;
+}
+
+.tab{
+  border:none;
+  color:var(--muted);
+  background:transparent;
+  padding:14px 18px;
+  white-space:nowrap;
+  font-weight:bold;
+}
+
+.tab.active{
+  color:var(--gold);
+  border-bottom:2px solid var(--gold);
+}
+
+.tab-content{
+  padding:18px;
+  min-height:150px;
+}
+
+.hidden{display:none!important}
+
+.loading{
+  text-align:center;
+  color:var(--muted);
+  padding:35px 10px;
+}
+
+.error{
+  text-align:center;
+  color:#ff7979;
+  padding:25px;
+}
+
+.event{
+  display:grid;
+  grid-template-columns:70px 1fr 70px;
+  gap:12px;
+  align-items:center;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.event:last-child{border-bottom:none}
+
+.event-time{
+  color:var(--gold);
+  font-weight:bold;
+  font-size:14px;
+}
+
+.event-icon{
+  font-size:20px;
+  margin-right:8px;
+}
+
+.event-description{
+  font-weight:bold;
+  font-size:14px;
+}
+
+.event-detail{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:5px;
+}
+
+.event-team{
+  font-size:12px;
+  color:var(--muted);
+  text-align:right;
+}
+
+.stats-row{
+  display:grid;
+  grid-template-columns:1fr 60px 1fr;
+  gap:8px;
+  align-items:center;
+  margin:17px 0;
+}
+
+.stats-value{
+  font-weight:bold;
+  font-size:14px;
+}
+
+.stats-value.right{text-align:right}
+
+.stats-label{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stats-bars{
+  grid-column:1/4;
+  display:flex;
+  height:7px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#28354a;
+  margin-top:-4px;
+}
+
+.stats-home{
+  background:var(--blue);
+}
+
+.stats-away{
+  background:var(--gold);
+}
+
+.lineup-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.lineup-team{
+  background:#0c1627;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+}
+
+.lineup-team h3{
+  margin:0 0 15px;
+  font-size:15px;
+}
+
+.player{
+  display:flex;
+  gap:10px;
+  padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:13px;
+}
+
+.player-number{
+  color:var(--gold);
+  font-weight:bold;
+  width:25px;
+}
+
+.player-name{flex:1}
+
+.player-position{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.formation{
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:10px;
+}
+
+.venue{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:10px;
+}
+
+.head-to-head{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  text-align:center;
+  padding:10px 0;
+}
+
+.h2h-box{
+  background:#0c1627;
+  border-radius:10px;
+  padding:17px 8px;
+}
+
+.h2h-number{
+  font-size:26px;
+  font-weight:900;
+  color:var(--gold);
+}
+
+.h2h-label{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:7px;
+}
+
+.player-box{
+  padding:15px;
+  background:#000;
+}
+
+.player-box video{
+  width:100%;
+  max-height:500px;
+  background:#000;
+  border-radius:10px;
+}
+
+.player-box iframe{
+  width:100%;
+  height:450px;
+  border:0;
+  border-radius:10px;
+  background:#000;
+}
+
+footer{
+  text-align:center;
+  padding:25px 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  .brand{font-size:17px}
+  header{padding:12px}
+  .nav a{padding:9px 10px;font-size:12px}
+  .container{padding:15px 10px 35px}
+  .match-hero{padding:22px 10px}
+  .team-logo{width:70px;height:70px}
+  .logo-fallback{width:65px;height:65px;font-size:23px}
+  .team-name{font-size:14px}
+  .score{font-size:37px}
+  .scoreboard{gap:5px}
+  .lineup-grid{grid-template-columns:1fr}
+  .event{grid-template-columns:48px 1fr 55px;gap:6px}
+  .event-description{font-size:12px}
+  .event-team{font-size:10px}
+  .player-box iframe{height:250px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/" class="brand">MATCH<span>BLAST</span> TV</a>
+    <nav class="nav">
+      <a href="/">HOME</a>
+      <a href="/live.html">LIVE TV</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+<a href="/" class="back">← Back to matches</a>
+
+<div class="match-hero">
+
+  <div class="league" id="league">FOOTBALL MATCH</div>
+
+  <div class="status" id="status">LOADING MATCH</div>
+
+  <div class="scoreboard">
+
+    <div class="team">
+      <div id="homeLogo"></div>
+      <div class="team-name" id="homeName">Home Team</div>
+    </div>
+
+    <div>
+      <div class="score" id="score">- : -</div>
+    </div>
+
+    <div class="team">
+      <div id="awayLogo"></div>
+      <div class="team-name" id="awayName">Away Team</div>
+    </div>
+
+  </div>
+
+  <div class="kickoff" id="kickoff">Loading match information...</div>
+
+  <div class="hero-actions">
+    <button class="btn btn-primary hidden" id="watchBtn" onclick="watchMatch()">▶ WATCH LIVE</button>
+    <button class="btn btn-secondary" onclick="loadMatch()">↻ REFRESH</button>
+  </div>
+
+</div>
+
+<div class="section">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('events',this)">EVENTS</button>
+    <button class="tab" onclick="showTab('stats',this)">STATISTICS</button>
+    <button class="tab" onclick="showTab('lineups',this)">LINEUPS</button>
+    <button class="tab" onclick="showTab('h2h',this)">H2H</button>
+  </div>
+
+  <div class="tab-content" id="events">
+    <div class="loading">Loading match events...</div>
+  </div>
+
+  <div class="tab-content hidden" id="stats">
+    <div class="loading">Loading statistics...</div>
+  </div>
+
+  <div class="tab-content hidden" id="lineups">
+    <div class="loading">Loading lineups...</div>
+  </div>
+
+  <div class="tab-content hidden" id="h2h">
+    <div class="loading">Loading head-to-head...</div>
+  </div>
+
+</div>
+
+<div class="section hidden" id="watchSection">
+  <div class="section-heading">📺 MATCH STREAM</div>
+  <div class="player-box" id="streamPlayer"></div>
+</div>
+
+</div>
+
+<footer>
+  MATCHBLAST TV · FEEL EVERY MATCH
+</footer>
+
+<script>
+const API_BASE="https://matchblast-admin.hailypro45.workers.dev";
+
+const params=new URLSearchParams(location.search);
+const matchId=params.get("id");
+
+let matchData=null;
+let streamUrl="";
+let homeTeam="";
+let awayTeam="";
+
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,m=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[m]));
+}
+
+function getObject(data){
+  if(!data)return {};
+  if(data.fixture)return data.fixture;
+  if(data.match)return data.match;
+  if(data.response && !Array.isArray(data.response)){
+    return data.response.fixture ? data.response : data.response;
+  }
+  if(Array.isArray(data.response) && data.response.length){
+    return data.response[0];
+  }
+  if(Array.isArray(data.data) && data.data.length){
+    return data.data[0];
+  }
+  return data;
+}
+
+function getTeams(m){
+  return {
+    home:m.homeTeam?.name ||
+         m.home?.name ||
+         m.teams?.home?.name ||
+         m.home_name ||
+         m.homeTeam ||
+         "Home Team",
+
+    away:m.awayTeam?.name ||
+         m.away?.name ||
+         m.teams?.away?.name ||
+         m.away_name ||
+         m.awayTeam ||
+         "Away Team",
+
+    homeLogo:m.homeTeam?.logo ||
+         m.home?.logo ||
+         m.teams?.home?.logo ||
+         m.home_logo ||
+         "",
+
+    awayLogo:m.awayTeam?.logo ||
+         m.away?.logo ||
+         m.teams?.away?.logo ||
+         m.away_logo ||
+         ""
+  };
+}
+
+function getScore(m){
+  const h=m.goals?.home ??
+          m.score?.home ??
+          m.home_score ??
+          m.homeGoals ??
+          m.scores?.home ??
+          null;
+
+  const a=m.goals?.away ??
+          m.score?.away ??
+          m.away_score ??
+          m.awayGoals ??
+          m.scores?.away ??
+          null;
+
+  return {home:h,away:a};
+}
+
+function getStatus(m){
+  return m.status?.long ||
+         m.status?.short ||
+         m.fixture?.status?.long ||
+         m.fixture?.status?.short ||
+         m.match_status ||
+         m.status ||
+         "Scheduled";
+}
+
+function getElapsed(m){
+  return m.status?.elapsed ??
+         m.elapsed ??
+         m.minute ??
+         null;
+}
+
+function getLogo(container,url,name){
+  if(url){
+    container.innerHTML=
+      `<img class="team-logo" src="${esc(url)}"
+       alt="${esc(name)}"
+       onerror="this.outerHTML='<div class=logo-fallback>${esc(name.substring(0,2).toUpperCase())}</div>'">`;
+  }else{
+    container.innerHTML=
+      `<div class="logo-fallback">${esc(name.substring(0,2).toUpperCase())}</div>`;
+  }
+}
+
+function getKickoff(m){
+  return m.date ||
+         m.fixture?.date ||
+         m.kickoff ||
+         m.start_time ||
+         m.match_date ||
+         "";
+}
+
+function formatDate(date){
+  if(!date)return "Kickoff time unavailable";
+
+  const d=new Date(date);
+  if(isNaN(d))return date;
+
+  return d.toLocaleString("en-UG",{
+    timeZone:"Africa/Kampala",
+    weekday:"short",
+    day:"numeric",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:false
+  })+" EAT";
+}
+
+function getLeague(m){
+  return m.league?.name ||
+         m.competition?.name ||
+         m.league_name ||
+         m.competition ||
+         "Football";
+}
+
+function isLive(status){
+  return /live|1h|2h|ht|et|pen|in progress/i.test(String(status));
+}
+
+function isFinished(status){
+  return /finished|full.?time|ft|ended|complete/i.test(String(status));
+}
+
+function showTab(tab,button){
+  document.querySelectorAll(".tab-content").forEach(x=>x.classList.add("hidden"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+
+  document.getElementById(tab).classList.remove("hidden");
+  button.classList.add("active");
+}
+
+async function loadMatch(){
+  if(!matchId){
+    document.getElementById("status").textContent="MATCH ID MISSING";
+    document.getElementById("kickoff").textContent="Open a match from the fixtures page.";
+    document.getElementById("events").innerHTML=
+      '<div class="error">No match ID was supplied in the URL.</div>';
+    return;
+  }
+
+  try{
+    const response=await fetch(API_BASE+"/api/match?id="+encodeURIComponent(matchId));
+
+    if(!response.ok)throw new Error("Match API error");
+
+    const data=await response.json();
+    matchData=getObject(data);
+
+    renderMatch(matchData);
+    renderEvents(matchData);
+    renderStats(matchData);
+    renderLineups(matchData);
+    renderH2H(matchData);
+
+    await loadMatchStream();
+
+  }catch(error){
+    console.error(error);
+    document.getElementById("status").textContent="MATCH DATA UNAVAILABLE";
+    document.getElementById("kickoff").textContent="Please refresh later.";
+    document.getElementById("events").innerHTML=
+      '<div class="error">Unable to load match information. The API may be temporarily unavailable.</div>';
+  }
+}
+
+function renderMatch(m){
+  const teams=getTeams(m);
+  const score=getScore(m);
+  const status=getStatus(m);
+  const elapsed=getElapsed(m);
+
+  homeTeam=teams.home;
+  awayTeam=teams.away;
+
+  document.getElementById("league").textContent=getLeague(m);
+
+  let label=status;
+
+  if(isLive(status) && elapsed!==null){
+    label=String(elapsed)+"' · LIVE";
+  }
+
+  const statusElement=document.getElementById("status");
+  statusElement.textContent=label;
+  statusElement.className="status"+(isLive(status)?" live":"");
+
+  document.getElementById("homeName").textContent=teams.home;
+  document.getElementById("awayName").textContent=teams.away;
+
+  getLogo(document.getElementById("homeLogo"),teams.homeLogo,teams.home);
+  getLogo(document.getElementById("awayLogo"),teams.awayLogo,teams.away);
+
+  if(score.home!==null && score.away!==null){
+    document.getElementById("score").textContent=score.home+" : "+score.away;
+  }else{
+    document.getElementById("score").textContent="VS";
+  }
+
+  const date=getKickoff(m);
+  document.getElementById("kickoff").textContent=formatDate(date);
+
+  document.title=teams.home+" vs "+teams.away+" | MATCHBLAST TV";
+}
+
+function renderEvents(m){
+  const events=m.events ||
+               m.fixture?.events ||
+               m.match_events ||
+               [];
+
+  const container=document.getElementById("events");
+
+  if(!Array.isArray(events)||!events.length){
+    container.innerHTML='<div class="loading">No match events available yet.</div>';
+    return;
+  }
+
+  container.innerHTML=events.map(e=>{
+    const minute=e.time?.elapsed ??
+                e.elapsed ??
+                e.minute ??
+                e.time ??
+                "";
+
+    const team=e.team?.name ||
+              e.team_name ||
+              "";
+
+    const type=e.type ||
+              e.event ||
+              e.description ||
+              "";
+
+    const detail=e.detail ||
+                e.player?.name ||
+                e.player_name ||
+                "";
+
+    let icon="⚽";
+
+    if(/yellow/i.test(type+detail))icon="🟨";
+    if(/red/i.test(type+detail))icon="🟥";
+    if(/subst/i.test(type))icon="🔄";
+    if(/penalty/i.test(type+detail))icon="⚽";
+
+    return `
+      <div class="event">
+        <div class="event-time">${esc(minute)}${minute!==""?"'":""}</div>
+        <div>
+          <div class="event-description">
+            <span class="event-icon">${icon}</span>${esc(type)}
+          </div>
+          <div class="event-detail">${esc(detail)}</div>
+        </div>
+        <div class="event-team">${esc(team)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderStats(m){
+  const stats=m.statistics ||
+             m.stats ||
+             m.match_statistics ||
+             [];
+
+  const container=document.getElementById("stats");
+
+  if(!Array.isArray(stats)||!stats.length){
+    container.innerHTML='<div class="loading">Statistics are not available for this match.</div>';
+    return;
+  }
+
+  const homeStats=stats[0]?.statistics ||
+                  stats[0]?.stats ||
+                  stats[0] ||
+                  {};
+
+  const awayStats=stats[1]?.statistics ||
+                  stats[1]?.stats ||
+                  stats[1] ||
+                  {};
+
+  if(Array.isArray(homeStats) && Array.isArray(awayStats)){
+    const map={};
+
+    homeStats.forEach(s=>{
+      map[s.type]=map[s.type]||{};
+      map[s.type].home=s.value;
+    });
+
+    awayStats.forEach(s=>{
+      map[s.type]=map[s.type]||{};
+      map[s.type].away=s.value;
+    });
+
+    const rows=Object.entries(map);
+    if(!rows.length){
+      container.innerHTML='<div class="loading">Statistics unavailable.</div>';
+      return;
+    }
+
+    container.innerHTML=rows.map(([label,v])=>{
+      const h=parseFloat(v.home)||0;
+      const a=parseFloat(v.away)||0;
+      const total=h+a||1;
+      const hp=h/total*100;
+      const ap=a/total*100;
+
+      return `
+        <div class="stats-row">
+          <div class="stats-value">${esc(v.home??"-")}</div>
+          <div class="stats-label">${esc(label)}</div>
+          <div class="stats-value right">${esc(v.away??"-")}</div>
+          <div class="stats-bars">
+            <div class="stats-home" style="width:${hp}%"></div>
+            <div class="stats-away" style="width:${ap}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return;
+  }
+
+  container.innerHTML='<div class="loading">Statistics format not supported yet.</div>';
+}
+
+function renderLineups(m){
+  const lineups=m.lineups ||
+                m.teams?.lineups ||
+                m.match_lineups ||
+                [];
+
+  const container=document.getElementById("lineups");
+
+  if(!Array.isArray(lineups)||!lineups.length){
+    container.innerHTML='<div class="loading">Lineups have not been published.</div>';
+    return;
+  }
+
+  container.innerHTML=`
+    <div class="lineup-grid">
+      ${lineups.slice(0,2).map((team,index)=>{
+        const name=team.team?.name ||
+                  team.name ||
+                  (index===0?homeTeam:awayTeam);
+
+        const formation=team.formation||"";
+        const players=team.startXI ||
+                     team.starting ||
+                     team.players ||
+                     [];
+
+        const substitutes=team.substitutes||[];
+
+        function renderPlayer(p){
+          const player=p.player||p;
+          return `
+            <div class="player">
+              <div class="player-number">${esc(player.number??"-")}</div>
+              <div class="player-name">${esc(player.name||player.player_name||"Player")}</div>
+              <div class="player-position">${esc(player.pos||player.position||"")}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="lineup-team">
+            <h3>${esc(name)}</h3>
+            <div class="formation">${formation?"Formation: "+esc(formation):""}</div>
+            ${players.map(renderPlayer).join("")}
+            ${substitutes.length?'<h4>Substitutes</h4>'+substitutes.map(renderPlayer).join(""):""}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderH2H(m){
+  const h2h=m.headtohead ||
+            m.h2h ||
+            m.head_to_head ||
+            null;
+
+  const container=document.getElementById("h2h");
+
+  if(!h2h){
+    container.innerHTML='<div class="loading">Head-to-head information is unavailable.</div>';
+    return;
+  }
+
+  if(Array.isArray(h2h)){
+    let homeWins=0,draws=0,awayWins=0;
+
+    h2h.forEach(x=>{
+      const s=getScore(x);
+      if(s.home===null||s.away===null)return;
+
+      if(Number(s.home)>Number(s.away))homeWins++;
+      else if(Number(s.home)===Number(s.away))draws++;
+      else awayWins++;
+    });
+
+    container.innerHTML=`
+      <div class="head-to-head">
+        <div class="h2h-box">
+          <div class="h2h-number">${homeWins}</div>
+          <div class="h2h-label">${esc(homeTeam)} Wins</div>
+        </div>
+        <div class="h2h-box">
+          <div class="h2h-number">${draws}</div>
+          <div class="h2h-label">Draws</div>
+        </div>
+        <div class="h2h-box">
+          <div class="h2h-number">${awayWins}</div>
+          <div class="h2h-label">${esc(awayTeam)} Wins</div>
+        </div>
+      </div>
+      <div class="loading">${h2h.length} previous matches</div>
+    `;
+    return;
+  }
+
+  container.innerHTML='<div class="loading">Head-to-head data received.</div>';
+}
+
+async function loadMatchStream(){
+  try{
+    const response=await fetch(API_BASE+"/api/matches");
+    if(!response.ok)return;
+
+    const data=await response.json();
+
+    const matches=Array.isArray(data)?data:
+                 data.matches||
+                 data.response||
+                 data.data||
+                 [];
+
+    const found=matches.find(m=>{
+      const h=m.home_team||m.home||m.home_name||m.homeTeam?.name||"";
+      const a=m.away_team||m.away||m.away_name||m.awayTeam?.name||"";
+
+      return (
+        String(h).toLowerCase().includes(homeTeam.toLowerCase())||
+        homeTeam.toLowerCase().includes(String(h).toLowerCase())
+      )&&(
+        String(a).toLowerCase().includes(awayTeam.toLowerCase())||
+        awayTeam.toLowerCase().includes(String(a).toLowerCase())
+      );
+    });
+
+    if(!found)return;
+
+    streamUrl=found.stream_url||
+              found.stream||
+              found.url||
+              found.video_url||
+              found.hls_url||
+              "";
+
+    if(!streamUrl)return;
+
+    document.getElementById("watchBtn").classList.remove("hidden");
+  }catch(error){
+    console.log("No match stream found",error);
+  }
+}
+
+function watchMatch(){
+  if(!streamUrl)return;
+
+  document.getElementById("watchSection").classList.remove("hidden");
+
+  const player=document.getElementById("streamPlayer");
+
+  if(streamUrl.includes("youtube.com")||streamUrl.includes("youtu.be")){
+    let id=streamUrl;
+
+    if(streamUrl.includes("youtu.be/")){
+      id=streamUrl.split("youtu.be/")[1].split("?")[0];
+    }else{
+      try{
+        const u=new URL(streamUrl);
+        id=u.searchParams.get("v")||u.pathname.split("/").pop();
+      }catch(e){}
+    }
+
+    player.innerHTML=`
+      <iframe
+        src="https://www.youtube.com/embed/${esc(id)}?autoplay=1"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    `;
+  }else{
+    player.innerHTML=`
+      <video controls autoplay playsinline
+       src="${esc(streamUrl)}">
+      </video>
+    `;
+  }
+
+  document.getElementById("watchSection").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+loadMatch();
+
+setInterval(loadMatch,60000);
+</script>
+
+</body>
+</html>
