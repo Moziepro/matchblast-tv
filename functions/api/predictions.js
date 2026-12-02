@@ -2,10 +2,14 @@ const API_BASE = "https://v3.football.api-sports.io";
 const TIMEZONE = "Africa/Kampala";
 const CACHE_SECONDS = 21600;
 
-function reply(data, status = 200) {
+// Limit the number of fixtures so the endpoint stays within common
+// API-Football per-minute request limits: 1 fixtures call + up to 6 form calls.
+const MAX_DAILY_PICKS = 3;
+
+function reply(data, status = 200, cacheSeconds = 60) {
   return Response.json(data, {
     status,
-    headers: { "Cache-Control": "public, max-age=300" }
+    headers: { "Cache-Control": `public, max-age=${cacheSeconds}` }
   });
 }
 
@@ -27,7 +31,6 @@ function safeProviderDetails(data, response) {
     detail = data?.message || response.statusText || "Unknown provider error";
   }
 
-  // Avoid returning unusually large provider messages.
   return String(detail).slice(0, 600);
 }
 
@@ -103,7 +106,7 @@ function analyze(home, away) {
       market: "Insufficient data",
       selection: "No recommendation",
       score: null,
-      explanation: "Recent completed-match data is unavailable for both teams. No statistical selection has been generated."
+      explanation: "Recent completed-match data is unavailable for one or both teams. No statistical selection has been generated."
     };
   }
 
@@ -172,12 +175,12 @@ function analyze(home, away) {
 
 export async function onRequest({ request, env }) {
   const key = env.APIFOOTBALL_KEY;
-  if (!key) return reply({ error: "Football API key is not configured." }, 503);
+  if (!key) return reply({ error: "Football API key is not configured." }, 503, 0);
 
   const url = new URL(request.url);
   const date = url.searchParams.get("date");
   if (!validDate(date)) {
-    return reply({ error: "Provide a date in YYYY-MM-DD format." }, 400);
+    return reply({ error: "Provide a date in YYYY-MM-DD format." }, 400, 0);
   }
 
   const cache = caches.default;
@@ -199,28 +202,30 @@ export async function onRequest({ request, env }) {
     const upcoming = fixtures
       .filter(f => f.fixture?.date && !completed.includes(f.fixture?.status?.short))
       .sort((a, b) => new Date(a.fixture.date) - new Date(b.fixture.date))
-      .slice(0, 6);
+      .slice(0, MAX_DAILY_PICKS);
 
     const teamIds = [...new Set(upcoming.flatMap(f => [
       f.teams?.home?.id, f.teams?.away?.id
     ]).filter(Boolean).map(Number))];
 
+    // Sequential calls prevent a burst of simultaneous requests to API-Football.
+    const forms = new Map();
     const diagnostics = [];
-    const entries = await Promise.all(teamIds.map(async id => {
+
+    for (const id of teamIds) {
       try {
         const recent = await api(
           "/fixtures?team=" + id + "&last=5&status=FT&timezone=" +
           encodeURIComponent(TIMEZONE),
           key
         );
-        return [id, summarizeForm(recent, id)];
+        forms.set(id, summarizeForm(recent, id));
       } catch (error) {
-        diagnostics.push(`Team ${id} recent-form request: ${String(error?.message || error).slice(0, 300)}`);
-        return [id, null];
+        forms.set(id, null);
+        diagnostics.push(`Team ${id}: ${String(error?.message || error).slice(0, 300)}`);
       }
-    }));
+    }
 
-    const forms = new Map(entries);
     const picks = upcoming.map(fixture => ({
       fixture,
       analysis: analyze(
@@ -235,6 +240,7 @@ export async function onRequest({ request, env }) {
       generatedAt: new Date().toISOString(),
       source: "API-Football recent fixtures",
       methodology: "Last five completed matches per team; points per game, goal difference, goals scored/conceded and both-teams-to-score frequency.",
+      note: `Showing up to ${MAX_DAILY_PICKS} upcoming matches to stay within the provider's request limit.`,
       picks,
       ...(diagnostics.length ? { diagnostics: diagnostics.slice(0, 8) } : {})
     };
@@ -245,11 +251,12 @@ export async function onRequest({ request, env }) {
       }));
     } catch (e) {}
 
-    return reply(result);
+    return reply(result, 200, 300);
   } catch (error) {
     return reply({
       error: "Unable to build statistical predictions right now.",
-      detail: String(error?.message || error).slice(0, 700)
-    }, 503);
+      detail: String(error?.message || error).slice(0, 700),
+      advice: "Wait at least one minute before retrying. The provider has temporarily rate-limited this API key."
+    }, 503, 0);
   }
 }
