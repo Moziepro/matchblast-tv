@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>MATCHBLAST TV | Live Football</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#080d19;--panel:#111b2c;--panel2:#18263b;--blue:#168cff;--gold:#f5c542;--text:#fff;--muted:#9bacc2;--border:#26364d;--red:#ff3155;--green:#28d17c}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{background:#0b1422;border-bottom:1px solid var(--border);padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900}.logo span{color:var(--blue)}
+.home-btn{background:var(--panel2);border:1px solid var(--border);color:white;text-decoration:none;padding:10px 14px;border-radius:9px}
+.live-pill{display:inline-flex;gap:7px;align-items:center;background:#321522;color:#ff627d;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:bold}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.container{width:min(1180px,100%);margin:auto;padding:16px}
+.player-card{background:var(--panel);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.player-heading{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}.player-heading p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.player-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+video,iframe{width:100%;height:100%;background:#000;object-fit:contain}
+iframe{border:0;display:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000c;text-align:center;padding:20px}
+.hidden{display:none!important}
+.spinner{width:40px;height:40px;border:4px solid #ffffff30;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error h3{color:#ff536b}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#0c1626}
+.btn{background:var(--panel2);border:1px solid var(--border);color:white;padding:10px 13px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--blue)}.primary{background:var(--blue)}
+.details{padding:15px 17px;border-top:1px solid var(--border)}
+.details h3{margin:0 0 7px;font-size:16px}.details p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.section{margin-top:25px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.section-head h2{margin:0;font-size:19px}.section-head small{color:var(--muted)}
+/* Channel guide: each channel is a distinct full-width row below the player. */
+.guide{display:grid;grid-template-columns:1fr;gap:9px}
+.guide-row{display:grid;grid-template-columns:52px minmax(130px,.9fr) minmax(140px,1.5fr) auto;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(110deg,#121f33,#101a2b);border:1px solid var(--border);border-radius:12px;min-width:0}
+.guide-row.selected{border-color:var(--blue);box-shadow:0 0 0 1px #168cff55}
+.guide-number{font-weight:900;color:var(--blue);font-size:17px;background:#102e4c;border-radius:9px;width:42px;height:42px;display:grid;place-items:center}
+.guide-meta{min-width:0}.guide-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.guide-program{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.guide-state{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:bold;color:var(--green);white-space:nowrap}
+.guide-state.offline{color:#9bacc2}
+.guide-state .state-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.guide-state.offline .state-dot{background:#78869a}
+.guide-watch{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:bold;min-width:78px}
+.guide-watch:disabled{background:#273347;color:#8b9bb0;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:.2s;min-width:0}
+.card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.card.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.card.offline{opacity:.75;cursor:default}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:10px}
+.card-number{font-size:10px;color:#72bbff;font-weight:900;letter-spacing:.8px}
+.card-state{font-size:9px;font-weight:bold;color:var(--green);background:#123526;padding:5px 7px;border-radius:5px;white-space:nowrap}
+.card-state.offline{color:#aab7c8;background:#263244}
+.card h3{font-size:14px;margin:0 0 7px;overflow-wrap:anywhere}
+.card p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.empty{padding:20px;border:1px dashed var(--border);border-radius:10px;background:var(--panel);color:var(--muted);text-align:center}
+
+.playlist-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.playlist-search{flex:1;min-width:180px;background:#0c1626;border:1px solid var(--border);color:#fff;border-radius:8px;padding:11px 12px}
+.playlist-tab{background:var(--panel2);border:1px solid var(--border);color:#dce7f5;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+.playlist-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.playlist-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(110deg,#121f33,#101a2b);border:1px solid var(--border);border-radius:11px;min-width:0}
+.playlist-row.selected{border-color:var(--blue);box-shadow:0 0 0 1px #168cff55}
+.playlist-index{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#102e4c;color:#72bbff;font-weight:900;font-size:12px}
+.playlist-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.playlist-source{font-size:11px;color:var(--muted);margin-top:4px}
+.playlist-watch{background:var(--blue);color:white;border:0;padding:9px 13px;border-radius:8px;font-size:11px;font-weight:bold}
+.playlist-list{display:grid;grid-template-columns:1fr;gap:8px}
+.playlist-status{font-size:11px;color:var(--muted);margin:8px 0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+header{padding:12px}.logo{font-size:18px}.container{padding:10px}
+.player-heading{padding:12px}h1{font-size:16px}.toolbar{gap:7px}
+.btn{padding:9px 10px;font-size:12px}
+.guide-row{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:11px}
+.guide-number{grid-row:span 2;width:36px;height:36px;font-size:14px}
+.guide-meta{grid-column:2;grid-row:1}
+.guide-program{font-size:11px}
+.guide-state{grid-column:2;grid-row:2;justify-self:start}
+.guide-watch{grid-column:3;grid-row:1 / span 2;min-width:66px;padding:9px 10px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{padding:11px}.card h3{font-size:13px}
+.section-head h2{font-size:17px}
+}
+@media(max-width:360px){.guide-row{grid-template-columns:34px minmax(0,1fr) 60px;gap:7px;padding:9px}.guide-number{width:31px;height:31px}.guide-watch{min-width:58px;padding:8px 6px;font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MATCHBLAST <span>TV</span></div>
+<div style="display:flex;gap:10px;align-items:center"><div class="live-pill"><span class="dot"></span> LIVE</div><a class="home-btn" href="index.html">← HOME</a></div>
+</header>
+<div class="container">
+<section class="player-card">
+<div class="player-heading"><div><h1 id="playerTitle">MATCHBLAST TV</h1><p id="playerSubtitle">Select a channel or match to watch</p></div><div class="live-pill"><span class="dot"></span> ON AIR</div></div>
+<div class="player-frame" id="playerFrame">
+<video id="videoPlayer" controls playsinline preload="metadata"></video>
+<iframe id="youtubeFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div class="overlay hidden" id="loadingOverlay"><div><div class="spinner"></div><span id="loadingText">Connecting...</span></div></div>
+<div class="overlay hidden" id="errorOverlay"><div class="error"><h3>STREAM UNAVAILABLE</h3><p id="errorText">Stream unavailable.</p><button class="btn primary" onclick="retryStream()">↻ Retry</button></div></div>
+</div>
+<div class="toolbar">
+<button class="btn primary" onclick="retryStream()">↻ Reload</button>
+<button class="btn" onclick="fullscreenPlayer()">⛶ Fullscreen</button>
+<button class="btn" onclick="pictureInPicture()">▣ PiP</button>
+<button class="btn" onclick="toggleMute()" id="muteButton">🔊 Mute</button>
+</div>
+<div class="details"><h3 id="detailsTitle">Welcome to MATCHBLAST TV</h3><p id="detailsText">Choose a live channel or match below.</p></div>
+</section>
+
+<section class="section">
+<div class="section-head"><div><h2>📅 TV CHANNEL GUIDE</h2><small>Choose a channel to switch the player</small></div><small id="guideCount">Loading guide...</small></div>
+<div class="guide" id="guideRows"><div class="empty">Loading channel guide...</div></div>
+</section>
+
+<section class="section">
+<div class="section-head"><div><h2>🌍 IPTV PLAYLISTS</h2><small>Public UK and sports channel lists · select a channel to play</small></div><small id="playlistCount">Loading playlists...</small></div>
+<div class="playlist-tools">
+  <button class="playlist-tab active" data-playlist="all" onclick="setPlaylistCategory('all')">All</button>
+  <button class="playlist-tab" data-playlist="uk" onclick="setPlaylistCategory('uk')">United Kingdom</button>
+  <button class="playlist-tab" data-playlist="sports" onclick="setPlaylistCategory('sports')">Sports</button>
+  <input class="playlist-search" id="playlistSearch" type="search" placeholder="Search channel name...">
+</div>
+<div class="playlist-status" id="playlistStatus">Loading public M3U playlists...</div>
+<div class="playlist-list" id="playlistRows"><div class="empty">Loading channels...</div></div>
+</section>
+
+<section class="section">
+<div class="section-head"><div><h2>📺 MATCHBLAST CHANNELS</h2><small>Ten channel slots · one player</small></div><small id="channelCount">10 channel slots</small></div>
+<div class="cards" id="channelGrid"></div>
+</section>
+
+<section class="section">
+<div class="section-head"><div><h2>⚽ Live Matches</h2><small>Available match streams</small></div><small id="matchCount">Loading...</small></div>
+<div class="cards" id="matchGrid"><div class="empty">Loading matches...</div></div>
+</section>
+</div>
+<footer>MATCHBLAST TV · FEEL EVERY MATCH</footer>
+<script>
+const API_URL="https://matchblast-admin.hailypro45.workers.dev";
+const video=document.getElementById("videoPlayer");
+const ytFrame=document.getElementById("youtubeFrame");
+const loading=document.getElementById("loadingOverlay");
+const errorBox=document.getElementById("errorOverlay");
+const loadingText=document.getElementById("loadingText");
+const errorText=document.getElementById("errorText");
+let hls=null,currentStream="",currentName="",currentDescription="";
+let channels=[],matches=[],requestedMatchHandled=false;
+
+function showLoading(t){loadingText.textContent=t;loading.classList.remove("hidden");errorBox.classList.add("hidden")}
+function hideLoading(){loading.classList.add("hidden")}
+function showError(t){hideLoading();errorText.textContent=t;errorBox.classList.remove("hidden")}
+function destroyHls(){if(hls){hls.destroy();hls=null}}
+function stopPlayback(){destroyHls();video.pause();video.removeAttribute("src");video.load();ytFrame.src="";ytFrame.style.display="none";video.style.display="block"}
+function youtubeId(url){try{let u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");if(u.pathname.includes("/embed/"))return u.pathname.split("/embed/")[1];if(u.pathname.includes("/live/"))return u.pathname.split("/live/")[1]}catch(e){}return null}
+function playStream(url,name,description){
+ if(!url){showError("No authorized stream URL has been configured.");return}
+ currentStream=url;currentName=name||"MATCHBLAST LIVE";currentDescription=description||"Live broadcast";
+ document.getElementById("playerTitle").textContent=currentName;
+ document.getElementById("playerSubtitle").textContent="Live · "+currentDescription;
+ document.getElementById("detailsTitle").textContent=currentName;
+ document.getElementById("detailsText").textContent=currentDescription;
+ showLoading("Connecting to stream...");stopPlayback();
+ let yt=youtubeId(url);
+ if(yt){video.style.display="none";ytFrame.style.display="block";ytFrame.src="https://www.youtube.com/embed/"+yt+"?autoplay=1";hideLoading();return}
+ if(url.includes(".m3u8")||url.includes("m3u8")){
+  if(Hls.isSupported()){
+   hls=new Hls({enableWorker:true,lowLatencyMode:true,maxBufferLength:30});
+   hls.loadSource(url);hls.attachMedia(video);
+   hls.on(Hls.Events.MANIFEST_PARSED,()=>{hideLoading();video.play().catch(()=>{})});
+   hls.on(Hls.Events.ERROR,(event,data)=>{if(data.fatal)showError("Stream is offline, blocked, or the URL is invalid.")});
+  }else if(video.canPlayType("application/vnd.apple.mpegurl")){
+   video.src=url;video.addEventListener("loadedmetadata",()=>{hideLoading();video.play().catch(()=>{})},{once:true});
+  }else showError("HLS is not supported in this browser.");
+ }else{video.src=url;video.addEventListener("loadedmetadata",()=>{hideLoading();video.play().catch(()=>{})},{once:true})}
+}
+function retryStream(){if(currentStream)playStream(currentStream,currentName,currentDescription);else showError("Select a channel first.")}
+function fullscreenPlayer(){let p=document.getElementById("playerFrame");if(document.fullscreenElement)document.exitFullscreen();else p.requestFullscreen().catch(()=>{})}
+async function pictureInPicture(){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(video.readyState>=2)await video.requestPictureInPicture();else alert("Start a video first.")}catch(e){alert("PiP is not supported for this stream.")}}
+function toggleMute(){video.muted=!video.muted;document.getElementById("muteButton").textContent=video.muted?"🔇 Unmute":"🔊 Mute"}
+video.addEventListener("waiting",()=>showLoading("Buffering..."));
+video.addEventListener("playing",()=>{hideLoading();errorBox.classList.add("hidden")});
+video.addEventListener("canplay",hideLoading);
+video.addEventListener("error",()=>{if(currentStream)showError("Playback error. Check the stream URL.")});
+
+function getStream(item){
+ if(!item||typeof item!=="object")return "";
+ const nested=[item.stream,item.source,item.broadcast,item.video,item.playback];
+ const direct=item.url||item.stream_url||item.playback_url||item.link||item.video_url||item.broadcast_url||item.streaming_url||item.hls_url||item.m3u8||item.embed_url||item.youtube_url;
+ if(direct&&typeof direct==="string")return direct;
+ for(const value of nested){
+  if(typeof value==="string"&&/^https?:\/\//i.test(value))return value;
+  if(value&&typeof value==="object"){
+   const url=value.url||value.stream_url||value.playback_url||value.link||value.src;
+   if(url)return url;
+  }
+ }
+ return "";
+}
+function getProgram(item){return item.program_title||item.program||item.description||item.category||"Live Broadcast"}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function channelName(channel,index){return channel?(channel.name||channel.title||"Channel "+(index+1)):"MATCHBLAST "+(index+1)}
+function channelEnabled(channel){return !(channel&&(channel.enabled===false||channel.enabled===0||channel.enabled==="false"))}
+function channelAvailable(channel){return !!(channel&&getStream(channel)&&channelEnabled(channel))}
+function selectChannel(channel,index,card){
+ const name=channelName(channel,index),program=getProgram(channel),url=getStream(channel);
+ if(!url){alert(name+" is not available yet. An authorized stream will be added later.");return}
+ document.querySelectorAll("#channelGrid .card").forEach(c=>c.classList.remove("selected"));
+ document.querySelectorAll("#guideRows .guide-row").forEach(c=>c.classList.remove("selected"));
+ if(card)card.classList.add("selected");
+ const guideRow=document.querySelector(`#guideRows [data-channel-index="${index}"]`);
+ if(guideRow)guideRow.classList.add("selected");
+ playStream(url,name,program);
+}
+function renderGuide(){
+ const grid=document.getElementById("guideRows");grid.innerHTML="";
+ let activeCount=0;
+ for(let i=0;i<10;i++){
+  const channel=channels[i]||null,name=channelName(channel,i),program=channel?getProgram(channel):"Coming Soon";
+  const active=channelAvailable(channel);if(active)activeCount++;
+  const row=document.createElement("div");row.className="guide-row";row.dataset.channelIndex=i;
+  row.innerHTML=`<div class="guide-number">${String(i+1).padStart(2,"0")}</div>
+   <div class="guide-meta"><div class="guide-name">${escapeHtml(name)}</div><div class="guide-program">${escapeHtml(program)}</div></div>
+   <div class="guide-state ${active?"":"offline"}"><span class="state-dot"></span>${active?"AVAILABLE":"OFFLINE"}</div>
+   <button class="guide-watch" ${active?"":"disabled"}>${active?"WATCH":"SOON"}</button>`;
+  if(active)row.querySelector("button").addEventListener("click",()=>selectChannel(channel,i));
+  grid.appendChild(row);
+ }
+ document.getElementById("guideCount").textContent=activeCount+" of 10 available";
+}
+function renderChannels(){
+ const grid=document.getElementById("channelGrid");grid.innerHTML="";
+ document.getElementById("channelCount").textContent="10 channel slots";
+ for(let i=0;i<10;i++){
+  const channel=channels[i]||null,name=channelName(channel,i),program=channel?getProgram(channel):"Coming Soon";
+  const available=channelAvailable(channel),card=document.createElement("div");
+  card.className="card"+(available?"":" offline");card.dataset.channelIndex=i;
+  card.innerHTML=`<div class="card-top"><span class="card-number">CHANNEL ${String(i+1).padStart(2,"0")}</span><span class="card-state ${available?"":"offline"}">${available?"● READY":"COMING SOON"}</span></div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(program)}</p>`;
+  if(available)card.addEventListener("click",()=>selectChannel(channel,i,card));
+  grid.appendChild(card);
+ }
+ renderGuide();
+}
+function homeName(m){return m.home_team||m.home||m.team1||m.teams?.home?.name||m.homeTeam?.name||""}
+function awayName(m){return m.away_team||m.away||m.team2||m.teams?.away?.name||m.awayTeam?.name||""}
+function matchTitle(m){let h=homeName(m),a=awayName(m);return h&&a?h+" vs "+a:m.title||m.name||"Live Match"}
+function renderMatches(){
+ const grid=document.getElementById("matchGrid");document.getElementById("matchCount").textContent=matches.length+" matches";
+ if(!matches.length){grid.innerHTML='<div class="empty">No matches available right now.</div>';return}
+ grid.innerHTML="";
+ matches.forEach(m=>{
+  const name=matchTitle(m),url=getStream(m),comp=m.competition?.name||m.competition||m.league?.name||m.league||"Football",status=m.status?.short||m.status||m.state||"LIVE";
+  const card=document.createElement("div");card.className="card";
+  card.innerHTML=`<div class="card-top"><span class="card-number">⚽ ${escapeHtml(status)}</span><span class="card-state ${url?"":"offline"}">${url?"STREAM READY":"NO STREAM"}</span></div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(comp)}</p>`;
+  card.addEventListener("click",()=>url?playStream(url,name,comp):alert("No authorized stream is configured for this match."));
+  grid.appendChild(card);
+ });
+}
+function normalizeTeamName(value){
+ return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/\\b(fc|cf|afc|sc|club)\\b/g,"").replace(/[^a-z0-9]/g,"");
+}
+function autoSelectMatch(){
+ if(requestedMatchHandled)return;
+ const params=new URLSearchParams(location.search),id=params.get("matchId");
+ if(!id)return;
+ const home=normalizeTeamName(params.get("home")),away=normalizeTeamName(params.get("away"));
+ const found=matches.find(m=>{
+  const ids=[m.id,m.match_id,m.fixture_id,m.fixture?.id,m.fixture?.fixture_id,m.event_id].filter(v=>v!==undefined&&v!==null).map(String);
+  if(ids.includes(String(id)))return true;
+  const mh=normalizeTeamName(homeName(m)),ma=normalizeTeamName(awayName(m));
+  return !!(home&&away&&mh&&ma&&((mh===home||mh.includes(home)||home.includes(mh))&&(ma===away||ma.includes(away)||away.includes(ma))));
+ });
+ requestedMatchHandled=true;
+ if(!found){
+  document.getElementById("playerTitle").textContent=(params.get("home")&&params.get("away"))?params.get("home")+" vs "+params.get("away"):"MATCH STREAM";
+  document.getElementById("playerSubtitle").textContent="Broadcast stream not found";
+  showError("This fixture was not found in the MatchBlast broadcast list. A fixture listing does not automatically include a live video stream. Add an authorized stream for this match in the MatchBlast admin configuration.");
+  return;
+ }
+ const name=matchTitle(found),url=getStream(found),league=found.competition?.name||found.competition||found.league?.name||found.league||params.get("league")||"Football";
+ if(url)playStream(url,name,league);
+ else{
+  document.getElementById("playerTitle").textContent=name;
+  document.getElementById("playerSubtitle").textContent="Broadcast stream not configured";
+  document.getElementById("detailsTitle").textContent=name;
+  document.getElementById("detailsText").textContent=league+" · No authorized video stream is linked to this fixture yet.";
+  showError("The match is listed, but it has no authorized broadcast stream URL. Add the stream URL to this match in the MatchBlast admin system, then reload this page.");
+ }
+}
+const IPTV_PLAYLISTS = [
+ {key:"uk",label:"United Kingdom",url:"https://iptv-org.github.io/iptv/countries/uk.m3u"},
+ {key:"sports",label:"Sports",url:"https://iptv-org.github.io/iptv/categories/sports.m3u"}
+];
+let playlistChannels=[],playlistCategory="all";
+
+function parseM3U(text,source){
+ const lines=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/);
+ const parsed=[];let info="";
+ for(const raw of lines){
+  const line=raw.trim();if(!line)continue;
+  if(line.startsWith("#EXTINF")){info=line;continue}
+  if(line.startsWith("#")||!/^https?:\/\//i.test(line)){continue}
+  const comma=info.lastIndexOf(",");
+  let name=comma>=0?info.slice(comma+1).trim():"Channel "+(parsed.length+1);
+  const tvg=info.match(/tvg-name="([^"]+)"/i);
+  if(tvg&&tvg[1])name=tvg[1].trim()||name;
+  const logo=(info.match(/tvg-logo="([^"]+)"/i)||[])[1]||"";
+  parsed.push({name,url:line,logo,source:source.label,category:source.key});
+  info="";
+ }
+ return parsed;
+}
+async function loadIPTVPlaylists(){
+ const status=document.getElementById("playlistStatus");
+ status.textContent="Downloading UK and Sports channel lists...";
+ const results=await Promise.all(IPTV_PLAYLISTS.map(async source=>{
+  try{
+   const response=await fetch(source.url,{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   return {source,channels:parseM3U(await response.text(),source),error:""};
+  }catch(error){return {source,channels:[],error:error.message||"Could not load"}}
+ }));
+ const seen=new Set();playlistChannels=[];
+ results.forEach(result=>result.channels.forEach(channel=>{
+  const key=channel.url.trim();if(!seen.has(key)){seen.add(key);playlistChannels.push(channel)}
+ }));
+ const errors=results.filter(r=>r.error);
+ const counts=results.map(r=>r.source.label+": "+r.channels.length).join(" · ");
+ status.textContent=counts+(errors.length?" · Some lists could not be loaded; check connection or CORS.":" · Select any channel to play.");
+ document.getElementById("playlistCount").textContent=playlistChannels.length+" unique channels";
+ renderIPTVPlaylists();
+}
+function setPlaylistCategory(category){
+ playlistCategory=category;
+ document.querySelectorAll("[data-playlist]").forEach(button=>button.classList.toggle("active",button.dataset.playlist===category));
+ renderIPTVPlaylists();
+}
+function renderIPTVPlaylists(){
+ const host=document.getElementById("playlistRows");if(!host)return;
+ const query=(document.getElementById("playlistSearch")?.value||"").toLowerCase().trim();
+ const filtered=playlistChannels.filter(channel=>
+  (playlistCategory==="all"||channel.category===playlistCategory)&&
+  (!query||channel.name.toLowerCase().includes(query))
+ );
+ host.innerHTML="";
+ if(!filtered.length){
+  host.innerHTML='<div class="empty">'+(playlistChannels.length?'No channels match this filter.':'The playlists could not be loaded. Check your internet connection and reload.')+'</div>';
+  return;
+ }
+ const fragment=document.createDocumentFragment();
+ filtered.forEach((channel,index)=>{
+  const row=document.createElement("div");row.className="playlist-row";
+  row.innerHTML='<div class="playlist-index">'+String(index+1).padStart(2,"0")+'</div>'+
+   '<div><div class="playlist-name">'+escapeHtml(channel.name)+'</div><div class="playlist-source">'+escapeHtml(channel.source)+' · M3U stream</div></div>'+
+   '<button class="playlist-watch" type="button">WATCH</button>';
+  row.querySelector("button").addEventListener("click",()=>{
+   document.querySelectorAll(".playlist-row").forEach(item=>item.classList.remove("selected"));
+   row.classList.add("selected");
+   playStream(channel.url,channel.name,channel.source+" · IPTV-org public playlist");
+   document.getElementById("playerFrame").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  fragment.appendChild(row);
+ });
+ host.appendChild(fragment);
+}
+document.getElementById("playlistSearch").addEventListener("input",renderIPTVPlaylists);
+
+async function loadChannels(){
+ try{const r=await fetch(API_URL+"/api/channels");if(!r.ok)throw Error();const d=await r.json();channels=Array.isArray(d)?d:d.channels||[];renderChannels()}
+ catch(e){document.getElementById("channelGrid").innerHTML='<div class="empty">Channels unavailable. Please try again later.</div>';document.getElementById("guideRows").innerHTML='<div class="empty">Guide unavailable.</div>';document.getElementById("guideCount").textContent="Unavailable"}
+}
+async function loadMatches(){
+ try{const r=await fetch(API_URL+"/api/matches");if(!r.ok)throw Error();const d=await r.json();matches=Array.isArray(d)?d:d.matches||[];renderMatches();autoSelectMatch()}
+ catch(e){
+  document.getElementById("matchGrid").innerHTML='<div class="empty">Matches unavailable.</div>';
+  document.getElementById("matchCount").textContent="Unavailable";
+  const params=new URLSearchParams(location.search);
+  if(params.get("matchId")&&!requestedMatchHandled){
+   requestedMatchHandled=true;
+   document.getElementById("playerTitle").textContent=(params.get("home")&&params.get("away"))?params.get("home")+" vs "+params.get("away"):"MATCH STREAM";
+   document.getElementById("playerSubtitle").textContent="Broadcast lookup failed";
+   showError("Could not contact the MatchBlast broadcast service. Check the connection and reload. If this match has no configured stream, it cannot play yet.");
+  }
+ }
+}
+(function prepareRequestedMatch(){
+ const params=new URLSearchParams(location.search),id=params.get("matchId");
+ if(!id)return;
+ const home=params.get("home")||"",away=params.get("away")||"";
+ const label=home&&away?home+" vs "+away:"MATCH STREAM";
+ document.getElementById("playerTitle").textContent=label;
+ document.getElementById("playerSubtitle").textContent="Looking for an authorized broadcast stream...";
+ document.getElementById("detailsTitle").textContent=label;
+ document.getElementById("detailsText").textContent="Checking whether a stream is configured for this fixture.";
+ showLoading("Checking match broadcast...");
+})();
+loadChannels();loadMatches();loadIPTVPlaylists();
+setInterval(loadChannels,60000);setInterval(loadMatches,60000);
+</script>
+</body>
+</html>
