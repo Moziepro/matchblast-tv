@@ -13,14 +13,46 @@ function validDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value || "");
 }
 
-async function api(path, key) {
-  const response = await fetch(API_BASE + path, {
-    headers: { "x-apisports-key": key }
-  });
-  const data = await response.json();
-  if (!response.ok || (data.errors && Object.keys(data.errors).length)) {
-    throw new Error("Football data provider returned an error.");
+function safeProviderDetails(data, response) {
+  const errors = data?.errors;
+  let detail = "";
+
+  if (errors && Object.keys(errors).length) {
+    detail = Object.entries(errors)
+      .map(([name, value]) => `${name}: ${
+        typeof value === "string" ? value : JSON.stringify(value)
+      }`)
+      .join("; ");
+  } else {
+    detail = data?.message || response.statusText || "Unknown provider error";
   }
+
+  // Avoid returning unusually large provider messages.
+  return String(detail).slice(0, 600);
+}
+
+async function api(path, key) {
+  let response;
+
+  try {
+    response = await fetch(API_BASE + path, {
+      headers: { "x-apisports-key": key }
+    });
+  } catch (error) {
+    throw new Error(`Network request to API-Football failed: ${String(error?.message || error).slice(0, 300)}`);
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`API-Football returned HTTP ${response.status} with an unreadable response.`);
+  }
+
+  if (!response.ok || (data?.errors && Object.keys(data.errors).length)) {
+    throw new Error(`API-Football HTTP ${response.status}: ${safeProviderDetails(data, response)}`);
+  }
+
   return data.response || [];
 }
 
@@ -173,7 +205,7 @@ export async function onRequest({ request, env }) {
       f.teams?.home?.id, f.teams?.away?.id
     ]).filter(Boolean).map(Number))];
 
-    // Fetch recent form once per unique team; cached endpoint output limits repeat API usage.
+    const diagnostics = [];
     const entries = await Promise.all(teamIds.map(async id => {
       try {
         const recent = await api(
@@ -182,7 +214,8 @@ export async function onRequest({ request, env }) {
           key
         );
         return [id, summarizeForm(recent, id)];
-      } catch (e) {
+      } catch (error) {
+        diagnostics.push(`Team ${id} recent-form request: ${String(error?.message || error).slice(0, 300)}`);
         return [id, null];
       }
     }));
@@ -202,7 +235,8 @@ export async function onRequest({ request, env }) {
       generatedAt: new Date().toISOString(),
       source: "API-Football recent fixtures",
       methodology: "Last five completed matches per team; points per game, goal difference, goals scored/conceded and both-teams-to-score frequency.",
-      picks
+      picks,
+      ...(diagnostics.length ? { diagnostics: diagnostics.slice(0, 8) } : {})
     };
 
     try {
@@ -215,7 +249,7 @@ export async function onRequest({ request, env }) {
   } catch (error) {
     return reply({
       error: "Unable to build statistical predictions right now.",
-      detail: error.message
+      detail: String(error?.message || error).slice(0, 700)
     }, 503);
   }
 }
