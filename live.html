@@ -78,22 +78,6 @@ header{padding:12px}.logo{font-size:18px}.container{padding:10px}
 }
 @media(max-width:360px){.guide-row{grid-template-columns:34px minmax(0,1fr) 60px;gap:7px;padding:9px}.guide-number{width:31px;height:31px}.guide-watch{min-width:58px;padding:8px 6px;font-size:10px}}
 
-/* Public playlist browser */
-.public-tv-tools{display:flex;flex-direction:column;gap:11px;margin:0 0 13px}
-.public-tv-tabs{display:flex;gap:7px;flex-wrap:wrap}
-.public-tv-tab{background:var(--panel2);border:1px solid var(--border);color:#dce8f7;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:bold}
-.public-tv-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.public-tv-search{width:100%;background:#0c1626;border:1px solid var(--border);border-radius:8px;color:#fff;padding:11px 12px;font-size:14px}
-.public-tv-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.public-tv-item{display:flex;align-items:center;gap:10px;min-width:0;background:linear-gradient(110deg,#121f33,#101a2b);border:1px solid var(--border);border-radius:10px;padding:10px}
-.public-tv-logo{width:42px;height:32px;object-fit:contain;background:#fff;border-radius:5px;flex-shrink:0}
-.public-tv-placeholder{width:42px;height:32px;display:grid;place-items:center;background:#20344e;border-radius:5px;color:#72bbff;font-weight:900;flex-shrink:0}
-.public-tv-info{min-width:0;flex:1}
-.public-tv-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.public-tv-info small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow-wrap:anywhere}
-.public-tv-watch{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:9px 11px;font-weight:bold;font-size:11px;cursor:pointer;flex-shrink:0}
-.public-tv-note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:9px}
-@media(max-width:600px){.public-tv-list{grid-template-columns:1fr}.public-tv-tab{padding:8px 10px;font-size:11px}}
 
 </style>
 </head>
@@ -121,24 +105,6 @@ header{padding:12px}.logo{font-size:18px}.container{padding:10px}
 </section>
 
 
-<section class="section" id="publicTvSection">
- <div class="section-head">
-  <div><h2>🌍 FREE PUBLIC TV CHANNELS</h2><small>Browse free-to-watch public streams</small></div>
-  <small id="publicTvCount">Loading playlists...</small>
- </div>
- <div class="public-tv-tools">
-  <div class="public-tv-tabs" id="publicTvTabs">
-   <button class="public-tv-tab active" type="button" data-category="uganda">Uganda</button>
-   <button class="public-tv-tab" type="button" data-category="african-news">African News</button>
-   <button class="public-tv-tab" type="button" data-category="international-news">International News</button>
-   <button class="public-tv-tab" type="button" data-category="sports">Sports</button>
-   <button class="public-tv-tab" type="button" data-category="entertainment">Entertainment</button>
-  </div>
-  <input class="public-tv-search" id="publicTvSearch" type="search" placeholder="Search channels in this category..." aria-label="Search public TV channels">
- </div>
- <div class="public-tv-list" id="publicTvList"><div class="empty">Loading public channel playlists...</div></div>
- <p class="public-tv-note">These are community-listed public streams, not guaranteed broadcasts. Availability, regional restrictions and playback support depend on each broadcaster. Only use streams you are authorized to access.</p>
-</section>
 
 <section class="section">
 <div class="section-head"><div><h2>📅 TV CHANNEL GUIDE</h2><small>Choose a channel to switch the player</small></div><small id="guideCount">Loading guide...</small></div>
@@ -167,165 +133,6 @@ const errorText=document.getElementById("errorText");
 let hls=null,currentStream="",currentName="",currentDescription="";
 let channels=[],matches=[],requestedMatchHandled=false;
 
-
-/* Public M3U playlist browser */
-const PUBLIC_PLAYLISTS = {
-  uganda: "https://iptv-org.github.io/iptv/countries/ug.m3u",
-  news: "https://iptv-org.github.io/iptv/categories/news.m3u",
-  sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
-  entertainment: "https://iptv-org.github.io/iptv/categories/entertainment.m3u"
-};
-const AFRICAN_COUNTRY_NAMES = [
- "algeria","angola","benin","botswana","burkina faso","burundi","cameroon",
- "cape verde","central african republic","chad","comoros","congo","democratic republic of the congo",
- "djibouti","egypt","equatorial guinea","eritrea","eswatini","ethiopia","gabon","gambia","ghana",
- "guinea","guinea-bissau","ivory coast","côte d'ivoire","kenya","lesotho","liberia","libya",
- "madagascar","malawi","mali","mauritania","mauritius","morocco","mozambique","namibia","niger",
- "nigeria","rwanda","senegal","seychelles","sierra leone","somalia","south africa","south sudan",
- "sudan","tanzania","togo","tunisia","uganda","zambia","zimbabwe"
-];
-let publicTvChannels = {uganda:[], "african-news":[], "international-news":[], sports:[], entertainment:[]};
-let publicTvCategory = "uganda";
-let publicTvPlaylistCache = {};
-
-function parsePublicM3U(content) {
- const lines = String(content || "").replace(/^\uFEFF/, "").split(/\r?\n/);
- const channels = [];
- let current = null;
- for (const rawLine of lines) {
-  const line = rawLine.trim();
-  if (!line) continue;
-  if (line.startsWith("#EXTINF")) {
-   const comma = line.indexOf(",");
-   const metadata = comma >= 0 ? line.slice(0, comma) : line;
-   const displayName = comma >= 0 ? line.slice(comma + 1).trim() : "Unnamed channel";
-   const attribute = (key) => {
-    const match = metadata.match(new RegExp(key + '="([^"]*)"', "i"));
-    return match ? match[1] : "";
-   };
-   current = {
-    name: attribute("tvg-name") || displayName,
-    logo: attribute("tvg-logo"),
-    group: attribute("group-title"),
-    country: attribute("tvg-country"),
-    language: attribute("tvg-language")
-   };
-  } else if (!line.startsWith("#") && current) {
-   if (/^https?:\/\//i.test(line)) {
-    current.url = line;
-    channels.push(current);
-   }
-   current = null;
-  }
- }
- return channels;
-}
-async function fetchPublicPlaylist(key) {
- if (publicTvPlaylistCache[key]) return publicTvPlaylistCache[key];
- const response = await fetch(PUBLIC_PLAYLISTS[key], {cache:"no-store"});
- if (!response.ok) throw new Error("Playlist request failed (" + response.status + ")");
- const parsed = parsePublicM3U(await response.text());
- publicTvPlaylistCache[key] = parsed;
- return parsed;
-}
-function isAfricanPublicChannel(channel) {
- const country = String(channel.country || "").toLowerCase();
- const details = (country + " " + channel.name + " " + channel.group).toLowerCase();
- return AFRICAN_COUNTRY_NAMES.some(name => details.includes(name));
-}
-function renderPublicTV() {
- const list = document.getElementById("publicTvList");
- const count = document.getElementById("publicTvCount");
- const search = (document.getElementById("publicTvSearch").value || "").trim().toLowerCase();
- const channelsInCategory = publicTvChannels[publicTvCategory] || [];
- const filtered = channelsInCategory.filter(channel =>
-  (channel.name + " " + channel.group + " " + channel.country + " " + channel.language).toLowerCase().includes(search)
- );
- count.textContent = filtered.length + " channels";
- list.replaceChildren();
- if (!filtered.length) {
-  const empty = document.createElement("div");
-  empty.className = "empty";
-  empty.textContent = "No channels found in this category. Try another category or search.";
-  list.appendChild(empty);
-  return;
- }
- filtered.slice(0, 120).forEach(channel => {
-  const item = document.createElement("div");
-  item.className = "public-tv-item";
-  if (channel.logo) {
-   const logo = document.createElement("img");
-   logo.className = "public-tv-logo";
-   logo.loading = "lazy";
-   logo.referrerPolicy = "no-referrer";
-   logo.alt = "";
-   logo.src = channel.logo;
-   logo.onerror = () => { const fallback=document.createElement("div");fallback.className="public-tv-placeholder";fallback.textContent="TV";logo.replaceWith(fallback); };
-   item.appendChild(logo);
-  } else {
-   const placeholder = document.createElement("div");
-   placeholder.className = "public-tv-placeholder";
-   placeholder.textContent = "TV";
-   item.appendChild(placeholder);
-  }
-  const info = document.createElement("div");
-  info.className = "public-tv-info";
-  const title = document.createElement("strong");
-  title.textContent = channel.name;
-  const subtitle = document.createElement("small");
-  subtitle.textContent = channel.group || channel.country || "Public stream";
-  info.append(title, subtitle);
-  item.appendChild(info);
-  const watch = document.createElement("button");
-  watch.type = "button";
-  watch.className = "public-tv-watch";
-  watch.textContent = "WATCH";
-  watch.addEventListener("click", () => playStream(channel.url, channel.name, channel.group || "Free public TV stream"));
-  item.appendChild(watch);
-  list.appendChild(item);
- });
- if (filtered.length > 120) {
-  const note = document.createElement("div");
-  note.className = "public-tv-note";
-  note.textContent = "Showing the first 120 results. Search to narrow the list.";
-  list.appendChild(note);
- }
-}
-async function loadPublicTV() {
- const list = document.getElementById("publicTvList");
- const count = document.getElementById("publicTvCount");
- list.innerHTML = '<div class="empty">Loading public channel playlists...</div>';
- count.textContent = "Loading...";
- const results = await Promise.allSettled([
-  fetchPublicPlaylist("uganda"),
-  fetchPublicPlaylist("news"),
-  fetchPublicPlaylist("sports"),
-  fetchPublicPlaylist("entertainment")
- ]);
- const [ugandaResult, newsResult, sportsResult, entertainmentResult] = results;
- publicTvChannels.uganda = ugandaResult.status === "fulfilled" ? ugandaResult.value : [];
- const news = newsResult.status === "fulfilled" ? newsResult.value : [];
- publicTvChannels["african-news"] = news.filter(isAfricanPublicChannel);
- publicTvChannels["international-news"] = news.filter(channel => !isAfricanPublicChannel(channel));
- publicTvChannels.sports = sportsResult.status === "fulfilled" ? sportsResult.value : [];
- publicTvChannels.entertainment = entertainmentResult.status === "fulfilled" ? entertainmentResult.value : [];
- const failed = results.filter(result => result.status === "rejected").length;
- renderPublicTV();
- if (failed === results.length) {
-  count.textContent = "Unavailable";
-  list.innerHTML = '<div class="empty">The public playlists could not be reached. Please reload later. Your MATCHBLAST channels and match streams are unaffected.</div>';
- } else if (failed) {
-  count.textContent += " · some playlists unavailable";
- }
-}
-document.getElementById("publicTvTabs").addEventListener("click", event => {
- const tab = event.target.closest("[data-category]");
- if (!tab) return;
- publicTvCategory = tab.dataset.category;
- document.querySelectorAll(".public-tv-tab").forEach(button => button.classList.toggle("active", button === tab));
- renderPublicTV();
-});
-document.getElementById("publicTvSearch").addEventListener("input", renderPublicTV);
 
 function showLoading(t){loadingText.textContent=t;loading.classList.remove("hidden");errorBox.classList.add("hidden")}
 function hideLoading(){loading.classList.add("hidden")}
@@ -440,8 +247,8 @@ async function loadMatches(){
  try{const r=await fetch(API_URL+"/api/matches");if(!r.ok)throw Error();const d=await r.json();matches=Array.isArray(d)?d:d.matches||[];renderMatches();autoSelectMatch()}
  catch(e){document.getElementById("matchGrid").innerHTML='<div class="empty">Matches unavailable.</div>';document.getElementById("matchCount").textContent="Unavailable"}
 }
-loadChannels();loadMatches();loadPublicTV();
-setInterval(loadChannels,60000);setInterval(loadMatches,60000);setInterval(loadPublicTV,6*60*60*1000);
+loadChannels();loadMatches();
+setInterval(loadChannels,60000);setInterval(loadMatches,60000);
 </script>
 </body>
 </html>
